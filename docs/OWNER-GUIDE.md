@@ -32,6 +32,15 @@ TindahanTrack keeps track of your store's stock, sales and utang on your phone. 
 ## Tingi (box → piece)
 Edit a product → turn on **Comes in packs (tingi)** → e.g. pack name "box", 20 pcs per box, and an optional whole-box price. Stock is always counted in pieces. In Record sale you can switch a line between pieces and boxes.
 
+## Staff (helpers)
+- First set your own PIN: **Settings → Set PIN**.
+- **Settings → Staff → Add staff**: type their name and give them a PIN (same number of digits as yours).
+- The staff types **their** PIN on the PIN screen. They see only Home, Products and Sales: they can sell, scan, check stock and handle utang. No profit, costs, reports, settings, price changes or cancelling sales.
+- Tap **Lock** (above the tabs) to give the phone back; your PIN opens everything again.
+- Each sale shows **"Sold by …"**. Settings → Staff shows what each one sold today.
+- **Remove** a staff member and their PIN stops working at once (on both phones after backup).
+- On the staff's own phone: sign in once with the store account and **set a PIN on that phone too**. Without a PIN the app opens as the owner.
+
 ## Deleting
 - Product: open it → **⋮** → **Delete** (goes to **Trash**, can be restored). **Delete forever** removes it for good; past sales stay in reports.
 - Customer: only when they owe nothing. Their history stays.

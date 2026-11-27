@@ -624,6 +624,29 @@ const Map<String, String> taglishTexts = {
   'languageTitle': 'Wika',
   'languageEnglish': 'English',
   'languageTaglish': 'Taglish',
+
+  // Staff (Phase 19)
+  'staffTitle': 'Tauhan',
+  'staffSettingsSubtitle': 'Mga katulong na may sariling PIN',
+  'staffIntro': 'Bubuksan ng tauhan ang app gamit ang sariling PIN. Puwede silang magbenta, mag-scan, tumingin ng stock at mag-utang. Hindi nila makikita ang tubo o reports, at hindi sila makakapag-edit ng produkto, presyo, o makaka-cancel ng benta.',
+  'staffNeedsPinTitle': 'Mag-set muna ng sariling PIN',
+  'staffNeedsPinMessage': 'Sa PIN screen malalaman ng app kung sino ang gumagamit. I-set muna ang PIN mo, saka magdagdag ng tauhan.',
+  'staffEmpty': 'Wala pang tauhan. I-tap ang "Magdagdag ng tauhan" para bigyan ng sariling PIN.',
+  'addStaff': 'Magdagdag ng tauhan',
+  'staffNameLabel': 'Pangalan',
+  'staffPinLabel': 'PIN ng tauhan',
+  'staffPinAgainLabel': 'I-type ulit ang PIN',
+  'staffPinsDontMatch': 'Hindi magkapareho ang PIN.',
+  'staffNameNeeded': 'Maglagay ng pangalan (hanggang 40 letra).',
+  'staffNameTaken': 'May tauhan na na ganitong pangalan.',
+  'staffPinTaken': 'Gamit na ang PIN na ito. Pumili ng iba.',
+  'staffTooMany': 'Hanggang 10 tauhan lang.',
+  'staffAdded': 'Naidagdag na. Puwede na silang pumasok gamit ang PIN nila.',
+  'removeStaff': 'Alisin',
+  'removeStaffTitle': 'Alisin ang tauhan?',
+  'staffRemoved': 'Naalis na. Hindi na gumagana ang PIN nila.',
+  'staffLock': 'I-lock',
+  'staffPinLengthNote': 'Kapag pinalitan mo ang PIN mo ng ibang bilang ng digit, alisin at idagdag ulit ang mga tauhan.',
 };
 
 /// Taglish versions of texts that contain numbers or names.
@@ -904,6 +927,7 @@ abstract final class TaglishStrings {
     'notifications' => 'Alert',
     'customers' => 'Suki',
     'customer_payments' => 'Bayad',
+    'staff' => 'Tauhan',
     _ => table,
   };
 
@@ -921,4 +945,16 @@ abstract final class TaglishStrings {
       'Paubos na ang $name: $qty na lang';
   static String alertOutMessage(String name) => 'Ubos na ang $name';
   static String unreadAlerts(int n) => '$n hindi pa nababasang stock alert';
+  static String staffModeBar(String name) =>
+      'Tauhan: $name';
+  static String soldBy(String name) =>
+      'Nagbenta: $name';
+  static String staffToday(int count, String total) =>
+      count == 0 ? 'Wala pang benta ngayon' : '$count benta ngayon · $total';
+  static String staffPinHint(int digits) =>
+      '$digits digit, kasinghaba ng PIN mo';
+  static String removeStaffMessage(String name) =>
+      'Hindi na makakapasok si $name. Mananatili ang mga dati niyang benta.';
+  static String scanNotLinkedStaff(String code) =>
+      'Hindi pa naka-link ang barcode $code. Hanapin ang produkto sa pangalan at sabihan ang may-ari na i-link ito.';
 }

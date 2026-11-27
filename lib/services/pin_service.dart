@@ -11,6 +11,11 @@ class PinCorrect extends PinCheckResult {
   const PinCorrect();
 }
 
+/// Not the owner's PIN, but the extra check passed (a staff PIN).
+class PinOtherAccepted extends PinCheckResult {
+  const PinOtherAccepted();
+}
+
 class PinWrong extends PinCheckResult {
   const PinWrong(this.triesLeftBeforeWait);
 
@@ -80,19 +85,25 @@ class PinService {
     await _resetFailures();
   }
 
-  Future<PinCheckResult> verify(String pin) async {
+  /// Checks [pin]. When it is not the owner's, [orAccept] (staff PINs) gets
+  /// a chance before it counts as a wrong try.
+  Future<PinCheckResult> verify(
+    String pin, {
+    Future<bool> Function(String pin)? orAccept,
+  }) async {
     final remaining = await lockoutRemaining();
     if (remaining != null) return PinLockedOut(remaining);
 
     final encoded = await _store.read(_kHash);
     if (encoded == null) return const PinCorrect();
 
-    final ok = runHashInIsolate
-        ? await Isolate.run(() => PinHash.verify(pin, encoded))
-        : PinHash.verify(pin, encoded);
-    if (ok) {
+    if (await _matches(pin, encoded)) {
       await _resetFailures();
       return const PinCorrect();
+    }
+    if (orAccept != null && await orAccept(pin)) {
+      await _resetFailures();
+      return const PinOtherAccepted();
     }
 
     final failed = int.parse(await _store.read(_kFailed) ?? '0') + 1;
@@ -104,6 +115,17 @@ class PinService {
     }
     return PinWrong(maxTriesBeforeWait - failed % maxTriesBeforeWait);
   }
+
+  /// True when [pin] is the owner's PIN. Not a login try: nothing is
+  /// counted (used to stop a staff PIN being the same as the owner's).
+  Future<bool> isOwnerPin(String pin) async {
+    final encoded = await _store.read(_kHash);
+    return encoded != null && await _matches(pin, encoded);
+  }
+
+  Future<bool> _matches(String pin, String encoded) => runHashInIsolate
+      ? _verifyInBackground(pin, encoded)
+      : Future.value(PinHash.verify(pin, encoded));
 
   /// Time left in the wait after too many wrong tries, or null.
   Future<Duration?> lockoutRemaining() async {
@@ -128,3 +150,7 @@ class PinService {
     await _store.delete(_kLockedUntil);
   }
 }
+
+/// Top-level so the isolate gets only the PIN and the hash.
+Future<bool> _verifyInBackground(String pin, String encoded) =>
+    Isolate.run(() => PinHash.verify(pin, encoded));

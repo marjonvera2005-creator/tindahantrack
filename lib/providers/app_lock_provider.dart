@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../models/staff.dart';
 import '../services/pin_service.dart';
 
 /// Decides when the PIN screen covers the app.
@@ -22,6 +23,7 @@ class AppLockProvider extends ChangeNotifier with WidgetsBindingObserver {
   int _pinLength = 4;
   bool _offerDone = false;
   bool _locked = false;
+  StaffMember? _staff;
   DateTime? _backgroundedAt;
   bool _observing = false;
 
@@ -30,6 +32,11 @@ class AppLockProvider extends ChangeNotifier with WidgetsBindingObserver {
   int get pinLength => _pinLength;
   bool get offerDone => _offerDone;
   bool get locked => _locked;
+
+  /// Who opened the app: a staff member, or null for the owner. Staff see
+  /// only selling, stock and utang (Phase 19).
+  StaffMember? get staff => _staff;
+  bool get isStaff => _staff != null;
 
   PinService get pinService => _pins;
 
@@ -49,6 +56,7 @@ class AppLockProvider extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> reload() async {
     await _load();
     _locked = false;
+    _staff = null;
     notifyListeners();
   }
 
@@ -64,6 +72,7 @@ class AppLockProvider extends ChangeNotifier with WidgetsBindingObserver {
     await _pins.removePin();
     _hasPin = false;
     _locked = false;
+    _staff = null;
     notifyListeners();
   }
 
@@ -73,9 +82,43 @@ class AppLockProvider extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
-  void unlock() {
+  /// Opens the app for the owner, or for [staff] in staff mode.
+  void unlock({StaffMember? staff}) {
     _locked = false;
+    _staff = staff;
     notifyListeners();
+  }
+
+  /// Covers the app with the PIN screen now (the "Lock" button), so the
+  /// phone can be handed to someone else. Needs a PIN.
+  void lockNow() {
+    if (!_hasPin) return;
+    _locked = true;
+    notifyListeners();
+  }
+
+  /// Checks [pin]: the owner's PIN opens everything; a staff PIN found by
+  /// [matchStaff] opens staff mode.
+  Future<PinCheckResult> tryUnlock(
+    String pin, {
+    Future<StaffMember?> Function(String pin)? matchStaff,
+  }) async {
+    StaffMember? found;
+    final result = await _pins.verify(
+      pin,
+      orAccept: matchStaff == null
+          ? null
+          : (p) async => (found = await matchStaff(p)) != null,
+    );
+    switch (result) {
+      case PinCorrect():
+        unlock();
+      case PinOtherAccepted():
+        unlock(staff: found);
+      case PinWrong() || PinLockedOut():
+        break;
+    }
+    return result;
   }
 
   @override

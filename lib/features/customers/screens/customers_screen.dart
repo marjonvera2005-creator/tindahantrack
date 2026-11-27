@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../providers/staff_mode.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_colors.dart';
@@ -401,11 +402,14 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
   Widget build(BuildContext context) {
     final item = _item;
     final history = _history;
+    // Staff add customers and take payments; editing, removing and voiding
+    // a payment are for the owner.
+    final staff = context.isStaff;
     return Scaffold(
       appBar: AppBar(
         title: Text(item?.customer.name ?? AppStrings.utangTitle),
         actions: [
-          if (item != null && item.customer.deletedAt == null)
+          if (item != null && item.customer.deletedAt == null && !staff)
             PopupMenuButton<_Menu>(
               onSelected: _menu,
               itemBuilder: (_) => [
@@ -535,7 +539,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                                           SaleDetailScreen(saleId: e.saleId!),
                                     ),
                                   )
-                                : e.cancelled
+                                : e.cancelled || staff
                                 ? null
                                 : () => _voidPayment(e.payment!),
                           ),

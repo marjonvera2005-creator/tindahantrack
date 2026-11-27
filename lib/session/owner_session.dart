@@ -6,6 +6,7 @@ import '../core/database/app_database.dart';
 import '../core/database/daos/meta_dao.dart';
 import '../core/database/daos/profile_dao.dart';
 import '../core/events/local_change_bus.dart';
+import '../core/utils/pin_hash.dart';
 import '../models/profile.dart';
 import '../repositories/category_repository.dart';
 import '../repositories/customer_repository.dart';
@@ -18,6 +19,7 @@ import '../repositories/report_repository.dart';
 import '../repositories/restock_repository.dart';
 import '../repositories/sales_repository.dart';
 import '../repositories/settings_repository.dart';
+import '../repositories/staff_repository.dart';
 import '../repositories/transaction_numbers.dart';
 import '../services/connectivity_service.dart';
 import '../services/device_owner_store.dart';
@@ -48,6 +50,7 @@ class OwnerSession {
     required this.sync,
     required this.reports,
     required this.restock,
+    required this.staff,
   });
 
   final DeviceOwner owner;
@@ -74,6 +77,9 @@ class OwnerSession {
   final ReportRepository reports;
   final RestockRepository restock;
 
+  /// Staff members and their PINs (Phase 19).
+  final StaffRepository staff;
+
   String get ownerId => owner.userId;
 
   /// Opens (or creates) [owner]'s database and prepares the repositories.
@@ -87,6 +93,8 @@ class OwnerSession {
     LocalNotificationService? notifier,
     SyncApi? syncApi,
     ConnectivityService? connectivity,
+    int pinIterations = PinHash.defaultIterations,
+    bool hashPinsInIsolate = true,
   }) async {
     final clock = now ?? DateTime.now;
     final database =
@@ -192,6 +200,14 @@ class OwnerSession {
         ownerId: owner.userId,
         products: products,
         now: clock,
+      ),
+      staff: StaffRepository(
+        database: database,
+        ownerId: owner.userId,
+        changes: changes,
+        now: clock,
+        iterations: pinIterations,
+        runHashInIsolate: hashPinsInIsolate,
       ),
     );
     // Checks every product once now (app open), then after each change.

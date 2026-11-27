@@ -35,4 +35,6 @@ Future<OwnerSession> openTestSession({
       path: path ?? tempDbPath(),
       now: now,
       notifier: notifier,
+      pinIterations: 10,
+      hashPinsInIsolate: false,
     );

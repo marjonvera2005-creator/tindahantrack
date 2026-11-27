@@ -1574,6 +1574,7 @@ abstract final class AppStrings {
         'notifications' => 'Alert',
         'customers' => 'Customer',
         'customer_payments' => 'Payment',
+        'staff' => 'Staff',
         _ => table,
       };
   static String get syncSettingsSubtitle =>
@@ -1730,4 +1731,72 @@ abstract final class AppStrings {
       _t('galleryTitle', 'Component gallery');
   static String get gallerySubtitle =>
       _t('gallerySubtitle', 'Review the design system on this phone');
+
+  // Staff (Phase 19)
+  static String get staffTitle =>
+      _t('staffTitle', 'Staff');
+  static String get staffSettingsSubtitle =>
+      _t('staffSettingsSubtitle', 'Helpers with their own PIN');
+  static String get staffIntro =>
+      _t('staffIntro', "Staff open the app with their own PIN. They can sell, scan, check stock and handle utang. They can't see profit or reports, change products or prices, or undo sales.");
+  static String get staffNeedsPinTitle =>
+      _t('staffNeedsPinTitle', 'Set your PIN first');
+  static String get staffNeedsPinMessage =>
+      _t('staffNeedsPinMessage', 'The PIN screen is how the app knows who is using it. Set your own PIN, then add staff.');
+  static String get staffEmpty =>
+      _t('staffEmpty', 'No staff yet. Tap "Add staff" to give a helper their own PIN.');
+  static String get addStaff =>
+      _t('addStaff', 'Add staff');
+  static String get staffNameLabel =>
+      _t('staffNameLabel', 'Name');
+  static String get staffPinLabel =>
+      _t('staffPinLabel', 'Staff PIN');
+  static String get staffPinAgainLabel =>
+      _t('staffPinAgainLabel', 'Type the PIN again');
+  static String get staffPinsDontMatch =>
+      _t('staffPinsDontMatch', "The PINs don't match.");
+  static String get staffNameNeeded =>
+      _t('staffNameNeeded', 'Type a name (up to 40 letters).');
+  static String get staffNameTaken =>
+      _t('staffNameTaken', 'You already have staff with this name.');
+  static String get staffPinTaken =>
+      _t('staffPinTaken', 'This PIN is already used by you or other staff. Choose another.');
+  static String get staffTooMany =>
+      _t('staffTooMany', 'You can have up to 10 staff.');
+  static String get staffAdded =>
+      _t('staffAdded', 'Staff added. They can now open the app with their PIN.');
+  static String get removeStaff =>
+      _t('removeStaff', 'Remove');
+  static String get removeStaffTitle =>
+      _t('removeStaffTitle', 'Remove staff?');
+  static String get staffRemoved =>
+      _t('staffRemoved', 'Removed. Their PIN no longer works.');
+  static String get staffLock =>
+      _t('staffLock', 'Lock');
+  static String get staffPinLengthNote =>
+      _t('staffPinLengthNote', 'If you change your PIN to a different number of digits, remove and add your staff again.');
+  static String staffModeBar(String name) =>
+      _tl
+          ? TaglishStrings.staffModeBar(name)
+          : 'Staff: $name';
+  static String soldBy(String name) =>
+      _tl
+          ? TaglishStrings.soldBy(name)
+          : 'Sold by $name';
+  static String staffToday(int count, String total) =>
+      _tl
+          ? TaglishStrings.staffToday(count, total)
+          : count == 0 ? 'No sales today' : '$count sale${count == 1 ? '' : 's'} today · $total';
+  static String staffPinHint(int digits) =>
+      _tl
+          ? TaglishStrings.staffPinHint(digits)
+          : '$digits digits, same length as your PIN';
+  static String removeStaffMessage(String name) =>
+      _tl
+          ? TaglishStrings.removeStaffMessage(name)
+          : '$name can no longer open the app. Their past sales stay in your records.';
+  static String scanNotLinkedStaff(String code) =>
+      _tl
+          ? TaglishStrings.scanNotLinkedStaff(code)
+          : "Barcode $code isn't linked to a product yet. Search the product by name, and ask the owner to link it.";
 }

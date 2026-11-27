@@ -5,6 +5,7 @@ import 'migrations/migration_v1.dart';
 import 'migrations/migration_v2.dart';
 import 'migrations/migration_v3.dart';
 import 'migrations/migration_v4.dart';
+import 'migrations/migration_v5.dart';
 
 /// Table names, also used as keys for change notifications.
 enum AppTable {
@@ -18,6 +19,7 @@ enum AppTable {
   notifications('notifications'),
   customers('customers'),
   customerPayments('customer_payments'),
+  staff('staff'),
   productAlertState('product_alert_state'),
   appMeta('app_meta'),
   syncConflicts('sync_conflicts');
@@ -38,7 +40,7 @@ class AppDatabase {
   final String path;
 
   /// Newest schema version. Add a migration list and bump this to change it.
-  static const int schemaVersion = 4;
+  static const int schemaVersion = 5;
 
   /// Schema steps by version: index 0 creates version 1, and so on.
   static const List<List<String>> migrations = [
@@ -46,6 +48,7 @@ class AppDatabase {
     migrationV2,
     migrationV3,
     migrationV4,
+    migrationV5,
   ];
 
   static String fileNameFor(String ownerId) => 'tindahantrack_$ownerId.db';

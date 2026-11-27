@@ -39,6 +39,7 @@ class SaleDraft {
     this.source = SaleSource.saleForm,
     this.paymentMethod = PaymentMethod.cash,
     this.customerId,
+    this.staffId,
     this.transactionAt,
   });
 
@@ -54,6 +55,9 @@ class SaleDraft {
   /// Utang needs [customerId]; no cash is received.
   final PaymentMethod paymentMethod;
   final String? customerId;
+
+  /// Who recorded it: a staff member's id, or null for the owner.
+  final String? staffId;
 }
 
 /// Why a sale was refused (the `detail` of an Err).
@@ -323,6 +327,7 @@ class SalesRepository {
               source: sale.source,
               paymentMethod: sale.paymentMethod,
               customerId: sale.customerId,
+              staffId: sale.staffId,
               transactionAt: sale.transactionAt,
             ),
           );
@@ -460,6 +465,7 @@ class SalesRepository {
       source: draft.source,
       paymentMethod: draft.paymentMethod,
       customerId: utang ? draft.customerId : null,
+      staffId: draft.staffId,
       createdAt: now,
       updatedAt: now,
     );

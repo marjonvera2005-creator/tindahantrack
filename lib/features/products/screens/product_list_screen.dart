@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../providers/staff_mode.dart';
 import '../../shell/app_shell.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
@@ -109,6 +110,8 @@ class _ProductListViewState extends State<_ProductListView> {
   Widget build(BuildContext context) {
     final provider = context.watch<ProductListProvider>();
     final query = provider.query;
+    // Staff look up prices and stock; adding and editing is for the owner.
+    final staff = context.isStaff;
 
     return Scaffold(
       appBar: AppBar(
@@ -127,7 +130,7 @@ class _ProductListViewState extends State<_ProductListView> {
               icon: const Icon(Icons.delete_sweep_outlined),
               onPressed: () => _emptyTrash(provider.data!.items.length),
             ),
-          if (!widget.archived)
+          if (!widget.archived && !staff)
             PopupMenuButton<_Menu>(
               onSelected: (m) => switch (m) {
                 _Menu.countStock => _open(const CountStockScreen()),
@@ -191,7 +194,7 @@ class _ProductListViewState extends State<_ProductListView> {
             ),
         ],
       ),
-      floatingActionButton: widget.archived
+      floatingActionButton: widget.archived || staff
           ? null
           : FloatingActionButton.extended(
               // No shared-element animation between screens.

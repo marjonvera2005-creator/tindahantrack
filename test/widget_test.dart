@@ -116,6 +116,8 @@ void main() {
       await s.close();
     });
     await pumpApp(tester, app: app);
+    // The PIN screen waits for the store data (staff PINs live there).
+    await settleSession(tester, app);
 
     expect(find.byType(PinLockScreen), findsOneWidget);
 

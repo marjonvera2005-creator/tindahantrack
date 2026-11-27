@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../providers/staff_mode.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
@@ -117,7 +118,8 @@ class _ProductDetailView extends StatelessWidget {
         actions: [
           // A product deleted forever can only be looked at (it can still
           // be opened from an old alert or a past sale).
-          if (product != null && product.deletedAt == null) ...[
+          // Staff only look: no editing, deleting or restoring.
+          if (product != null && product.deletedAt == null && !context.isStaff) ...[
             IconButton(
               tooltip: AppStrings.editProduct,
               icon: const Icon(Icons.edit_outlined),
@@ -224,6 +226,7 @@ class _Body extends StatelessWidget {
     final gone = p.deletedAt != null;
     final archived = p.status == ProductStatus.archived;
     final now = DateTime.now();
+    final staff = context.isStaff;
 
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.xxxl),
@@ -250,7 +253,7 @@ class _Body extends StatelessWidget {
               ],
             ),
           )
-        else if (archived)
+        else if (archived && !staff)
           Container(
             color: AppColors.warningTint,
             padding: const EdgeInsets.all(AppSpacing.lg),
@@ -349,7 +352,7 @@ class _Body extends StatelessWidget {
                     AppStrings.barcodeValue(code),
                     style: AppTypography.caption,
                   ),
-                if (!archived) ...[
+                if (!archived && !staff) ...[
                   const SizedBox(height: AppSpacing.lg),
                   Row(
                     children: [
@@ -391,13 +394,14 @@ class _Body extends StatelessWidget {
                 label: AppStrings.sellingPriceLabel,
                 value: Money.format(p.sellingPriceCentavos),
               ),
+              if (!staff)
               _InfoRow(
                 label: AppStrings.purchaseCostLabel,
                 value: p.purchasePriceCentavos == 0
                     ? AppStrings.costNotSet
                     : Money.format(p.purchasePriceCentavos),
               ),
-              if (p.purchasePriceCentavos > 0)
+              if (p.purchasePriceCentavos > 0 && !staff)
                 _InfoRow(label: AppStrings.profitPerUnit, value: _profit(p)),
               _InfoRow(label: AppStrings.unitLabel, value: p.unit.plural),
               if (p.hasPack)

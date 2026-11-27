@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../providers/staff_mode.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
@@ -55,11 +56,13 @@ class _DashboardView extends StatelessWidget {
       (s) => s.settings?.storeName ?? AppConstants.appName,
     );
 
+    // The owner's photo and streak are the owner's; staff see the store name.
+    final staff = context.isStaff;
     return Scaffold(
       appBar: AppBar(
-        leading: const OwnerAvatar(),
-        leadingWidth: 64,
-        titleSpacing: AppSpacing.xs,
+        leading: staff ? null : const OwnerAvatar(),
+        leadingWidth: staff ? null : 64,
+        titleSpacing: staff ? null : AppSpacing.xs,
         title: Text(storeName, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: const [
           HomeSyncChip(),
@@ -93,6 +96,7 @@ class _DashboardBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final now = DateTime.now();
     final noProducts = data.activeProducts == 0;
+    final staff = context.isStaff;
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -104,7 +108,7 @@ class _DashboardBody extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
 
-        if (noProducts)
+        if (noProducts && !staff)
           Padding(
             padding: AppSpacing.screenPadding,
             child: Card(
@@ -129,7 +133,7 @@ class _DashboardBody extends StatelessWidget {
               ),
             ),
           )
-        else ...[
+        else if (!noProducts) ...[
           Padding(
             padding: AppSpacing.screenPadding,
             child: Row(
@@ -190,7 +194,7 @@ class _DashboardBody extends StatelessWidget {
               ),
             ),
           ),
-          if (data.lowStock + data.outOfStock > 0) ...[
+          if (data.lowStock + data.outOfStock > 0 && !staff) ...[
             const SizedBox(height: AppSpacing.md),
             Padding(
               padding: AppSpacing.screenPadding,
@@ -220,6 +224,17 @@ class _DashboardBody extends StatelessWidget {
           ),
         ],
         const SizedBox(height: AppSpacing.section),
+        // Staff: one big Record sale button instead of the owner's four.
+        if (staff)
+          Padding(
+            padding: AppSpacing.screenPadding,
+            child: AppButton.primary(
+              label: AppStrings.quickRecordSale,
+              icon: Icons.point_of_sale_outlined,
+              onPressed: () => _open(context, const RecordSaleScreen()),
+            ),
+          )
+        else
         Padding(
           padding: AppSpacing.screenPadding,
           child: GridView.count(
@@ -339,6 +354,9 @@ class _TodayCard extends StatelessWidget {
             Text(
               data.todaySalesCount == 0
                   ? AppStrings.noSalesToday
+                  // Staff see how many sales, not the profit.
+                  : context.isStaff
+                  ? AppStrings.salesSummary(data.todaySalesCount)
                   : AppStrings.salesTodaySummary(
                       data.todaySalesCount,
                       Money.format(data.todayGrossProfitCentavos),

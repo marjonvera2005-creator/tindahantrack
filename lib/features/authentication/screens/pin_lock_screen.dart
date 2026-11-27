@@ -13,6 +13,7 @@ import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/field_shell.dart';
 import '../../../providers/app_lock_provider.dart';
 import '../../../providers/auth_provider.dart';
+import '../../../providers/session_provider.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/pin_service.dart';
 import '../widgets/pin_pad.dart';
@@ -74,12 +75,26 @@ class _PinLockScreenState extends State<PinLockScreen> {
   Future<void> _onPin(String pin) async {
     setState(() => _checking = true);
     final lock = context.read<AppLockProvider>();
-    final result = await lock.pinService.verify(pin);
+    final session = context.read<SessionProvider>();
+    // Staff PINs live in the store's data: right after the app starts it
+    // may still be opening, so wait a moment for it.
+    for (var i = 0;
+        i < 50 &&
+            !session.hasSession &&
+            (session.state == SessionState.idle ||
+                session.state == SessionState.opening);
+        i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    final result = await lock.tryUnlock(
+      pin,
+      matchStaff: session.hasSession ? session.session.staff.matchPin : null,
+    );
     if (!mounted) return;
     setState(() => _checking = false);
     switch (result) {
-      case PinCorrect():
-        lock.unlock();
+      case PinCorrect() || PinOtherAccepted():
+        break;
       case PinWrong(:final triesLeftBeforeWait):
         setState(() => _message = AppStrings.wrongPin(triesLeftBeforeWait));
       case PinLockedOut(:final remaining):

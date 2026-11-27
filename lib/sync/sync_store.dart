@@ -510,7 +510,7 @@ class SyncStore {
   static String _label(SyncTable t, Map<String, Object?> r) =>
       switch (t.name) {
         'settings' => r['store_name']! as String,
-        'categories' || 'products' || 'customers' => r['name']! as String,
+        'categories' || 'products' || 'customers' || 'staff' => r['name']! as String,
         'customer_payments' => 'Payment ${r['amount_centavos']}',
         'sales' => r['transaction_no']! as String,
         'notifications' => r['message']! as String,

@@ -104,6 +104,8 @@ class TestApp {
         factory: testDbFactory(),
         path: path,
         notifier: services.notifications,
+        pinIterations: 10,
+        hashPinsInIsolate: false,
       ),
     );
     return TestApp._(kv, fakeAuth, services, auth, lock, session, path);

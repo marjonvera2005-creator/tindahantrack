@@ -35,6 +35,7 @@ class SyncTable {
   static const notifications = SyncTable('notifications');
   static const customers = SyncTable('customers');
   static const customerPayments = SyncTable('customer_payments');
+  static const staff = SyncTable('staff');
 
   /// Upload order follows foreign keys (docs section 10.3). Sales carry
   /// their items.
@@ -43,6 +44,7 @@ class SyncTable {
     categories,
     products,
     customers,
+    staff,
     sales,
     movements,
     notifications,
@@ -55,6 +57,7 @@ class SyncTable {
     categories,
     products,
     customers,
+    staff,
     sales,
     saleItems,
     movements,
@@ -68,6 +71,7 @@ class SyncTable {
     categories,
     products,
     customers,
+    staff,
     sales,
     movements,
     notifications,

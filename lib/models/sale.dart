@@ -17,6 +17,7 @@ class Sale {
     this.source = SaleSource.saleForm,
     this.paymentMethod = PaymentMethod.cash,
     this.customerId,
+    this.staffId,
     this.status = SaleStatus.completed,
     this.reversedAt,
     this.reversalReason,
@@ -38,6 +39,9 @@ class Sale {
   /// Cash, or utang for [customerId] (listahan).
   final PaymentMethod paymentMethod;
   final String? customerId;
+
+  /// The staff member who recorded it; null when the owner did.
+  final String? staffId;
   final SaleStatus status;
   final DateTime? reversedAt;
   final String? reversalReason;
@@ -64,6 +68,7 @@ class Sale {
         source: source,
         paymentMethod: paymentMethod,
         customerId: customerId,
+        staffId: staffId,
         status: SaleStatus.reversed,
         reversedAt: at,
         reversalReason: reason,
@@ -84,6 +89,7 @@ class Sale {
         'source': source.code,
         'payment_method': paymentMethod.code,
         'customer_id': customerId,
+        'staff_id': staffId,
         'status': status.code,
         'reversed_at': DbValues.msOrNull(reversedAt),
         'reversal_reason': reversalReason,
@@ -104,6 +110,7 @@ class Sale {
         source: SaleSource.fromCode(row['source']! as String),
         paymentMethod: PaymentMethod.fromCode(row['payment_method'] as String?),
         customerId: row['customer_id'] as String?,
+        staffId: row['staff_id'] as String?,
         status: SaleStatus.fromCode(row['status']! as String),
         reversedAt: DbValues.dateOrNull(row['reversed_at']),
         reversalReason: row['reversal_reason'] as String?,

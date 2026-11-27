@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../providers/staff_mode.dart';
 import '../../customers/screens/customers_screen.dart';
 import '../widgets/return_items_sheet.dart';
 import '../../../models/enums.dart';
@@ -175,6 +176,8 @@ class _Receipt extends StatelessWidget {
     final reversedAt = sale.reversedAt;
     final received = sale.amountReceivedCentavos;
     final change = sale.changeCentavos;
+    // Staff can't see profit or undo sales; they ask the owner.
+    final staff = context.isStaff;
 
     Widget totalRow(String label, int centavos, {bool strong = false}) =>
         Padding(
@@ -258,6 +261,8 @@ class _Receipt extends StatelessWidget {
                   AppDateFormats.dateTime(sale.transactionAt.toLocal()),
                   style: AppTypography.caption,
                 ),
+                if (sale.staffId case final staffId?)
+                  _StaffLine(staffId: staffId),
                 const Divider(height: AppSpacing.xxl),
                 for (final i in items)
                   Padding(
@@ -296,16 +301,18 @@ class _Receipt extends StatelessWidget {
                 if (received != null)
                   totalRow(AppStrings.cashReceived, received),
                 if (change != null) totalRow(AppStrings.changeLabel, change),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  AppStrings.profitEstimate(Money.format(profit)),
-                  style: AppTypography.caption,
-                ),
+                if (!staff) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    AppStrings.profitEstimate(Money.format(profit)),
+                    style: AppTypography.caption,
+                  ),
+                ],
               ],
             ),
           ),
         ),
-        if (!sale.isReversed) ...[
+        if (!sale.isReversed && !staff) ...[
           const SizedBox(height: AppSpacing.xxl),
           // Part of the sale came back (only when there's more than one).
           if (items.length > 1 ||
@@ -475,6 +482,35 @@ class _ReverseSheetState extends State<_ReverseSheet> {
 }
 
 /// "Utang: Aling Rosa" on an utang receipt; tap to open the customer.
+/// "Sold by: Ana" on sales a staff member recorded.
+class _StaffLine extends StatelessWidget {
+  const _StaffLine({required this.staffId});
+  final String staffId;
+
+  @override
+  Widget build(BuildContext context) {
+    final staff = context.read<SessionProvider>().session.staff;
+    return FutureBuilder(
+      future: staff.find(staffId),
+      builder: (context, snap) => Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.xs),
+        child: Row(
+          children: [
+            const Icon(Icons.badge_outlined, size: 16),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(
+              child: Text(
+                AppStrings.soldBy(snap.data?.name ?? '…'),
+                style: AppTypography.caption,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _UtangLine extends StatelessWidget {
   const _UtangLine({required this.customerId});
   final String customerId;

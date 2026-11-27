@@ -21,6 +21,7 @@ import '../../authentication/screens/pin_setup_screen.dart';
 import '../../customers/screens/customers_screen.dart';
 import '../../products/screens/import_products_screen.dart';
 import '../../products/screens/product_list_screen.dart';
+import '../../staff/screens/staff_screen.dart';
 import '../../sync/screens/sync_backup_screen.dart';
 import 'component_gallery_screen.dart';
 
@@ -182,6 +183,15 @@ class SettingsScreen extends StatelessWidget {
                   title: Text(AppStrings.removePinButton),
                   onTap: () => _removePin(context),
                 ),
+              ListTile(
+                leading: const Icon(Icons.badge_outlined),
+                title: Text(AppStrings.staffTitle),
+                subtitle: Text(AppStrings.staffSettingsSubtitle),
+                trailing: const Icon(AppIcons.caretRight),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const StaffScreen()),
+                ),
+              ),
             ],
           ),
 

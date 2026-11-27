@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../providers/staff_mode.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
@@ -242,6 +243,10 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
   Future<ScanFeedback> _addByBarcode(String code) async {
     var found = await _session.products.findByBarcode(code);
     if (!mounted) return const ScanFeedback.problem('');
+    if (found == null && context.isStaffNow) {
+      // Linking a barcode changes the product: the owner does that.
+      return ScanFeedback.problem(AppStrings.scanNotLinkedStaff(code));
+    }
     if (found == null) {
       // Not linked yet: ask which product it is, then sell it.
       final outcome = await linkUnknownBarcode(
@@ -364,6 +369,7 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
             ? PaymentMethod.cash
             : PaymentMethod.utang,
         customerId: customer?.customer.id,
+        staffId: context.staffIdNow,
         lines: [
           for (final l in _lines)
             SaleLineDraft(

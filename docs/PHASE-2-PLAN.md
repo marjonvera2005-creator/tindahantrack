@@ -86,6 +86,10 @@ Done notes: AppStrings members are getters now; Taglish lives in `app_strings_tl
 - All app text already lives in `AppStrings`; it gets a second set of texts. About 470 entries.
 - Decision needed: **Taglish** (everyday mix, e.g. "I-record ang benta", "Kulang na ang stock") or **pure Filipino**? Recommended: Taglish, easier to read for most store owners. The owner (or someone they trust) should review the wording before release.
 
+## Phase 19: Staff mode (done 2026-11-28)
+
+Done notes: schema v5 (`staff` table, `sales.staff_id`), Supabase `0005_staff.sql` (table, RLS, `push_staff`, `push_sale` with `staff_id`). Staff PINs are PBKDF2 hashes, synced so they work on the second phone; same length as the owner's PIN. The PIN screen checks the owner's PIN first, then staff PINs (one shared wrong-try counter). Staff mode: tabs Home/Products/Sales, a "Staff: name · Lock" bar; hidden: costs, profit, product edit/add/delete, stock add/reduce, barcode linking, void/return, customer edit/remove, payment void, Reports, Settings. Removing a staff member locks their open session (also after sync from the other phone).
+
 ---
 
 ## Open decisions (answers needed before the phase that uses them)

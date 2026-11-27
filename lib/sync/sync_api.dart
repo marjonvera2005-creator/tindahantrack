@@ -96,6 +96,7 @@ class SupabaseSyncApi implements SyncApi {
     'notifications': 'push_notifications',
     'customers': 'push_customers',
     'customer_payments': 'push_customer_payments',
+    'staff': 'push_staff',
   };
 
   @override

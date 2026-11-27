@@ -46,3 +46,6 @@ app.*.map.json
 
 # Supabase keys for this machine (copy from config/supabase.example.json)
 config/supabase.json
+
+# Gradle output
+/android/build/
