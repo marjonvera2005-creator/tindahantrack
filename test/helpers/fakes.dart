@@ -40,6 +40,32 @@ class FakeAuthService implements AuthService {
     cloudSession = false;
   }
 
+  AuthFailure? nextResetFailure;
+  AuthFailure? nextChangeFailure;
+  final List<String> calls = [];
+
+  @override
+  Future<AuthFailure?> sendResetCode(String email) async {
+    calls.add('code:$email');
+    return nextResetFailure;
+  }
+
+  @override
+  Future<AuthOutcome> resetWithCode(
+    String email,
+    String code,
+    String newPassword,
+  ) async {
+    calls.add('reset:$email:$code:$newPassword');
+    return nextOutcome;
+  }
+
+  @override
+  Future<AuthFailure?> changePassword(String newPassword) async {
+    calls.add('change:$newPassword');
+    return nextChangeFailure;
+  }
+
   @override
   bool get hasCloudSession => cloudSession;
 

@@ -75,6 +75,30 @@ class AuthProvider extends ChangeNotifier {
     return outcome;
   }
 
+  /// Forgot password, step 1: email a 6-digit code. Null when sent.
+  Future<AuthFailure?> sendResetCode(String email) =>
+      _auth.sendResetCode(email);
+
+  /// Forgot password, step 2: the code and a new password. Signs in.
+  Future<AuthOutcome> resetWithCode(
+    String email,
+    String code,
+    String newPassword,
+  ) =>
+      _complete(_auth.resetWithCode(email, code, newPassword));
+
+  /// Settings → Change password. Checks the current password first, so a
+  /// phone left open can't be used to take over the account.
+  Future<AuthFailure?> changePassword(
+    String currentPassword,
+    String newPassword,
+  ) async {
+    final check = await confirmPassword(currentPassword);
+    if (check is AuthFailed) return check.failure;
+    if (check is! AuthSuccess) return AuthFailure.unknown;
+    return _auth.changePassword(newPassword);
+  }
+
   Future<void> signOut() async {
     await _auth.signOut();
     await _owners.clear();

@@ -90,6 +90,10 @@ Done notes: AppStrings members are getters now; Taglish lives in `app_strings_tl
 
 Done notes: schema v5 (`staff` table, `sales.staff_id`), Supabase `0005_staff.sql` (table, RLS, `push_staff`, `push_sale` with `staff_id`). Staff PINs are PBKDF2 hashes, synced so they work on the second phone; same length as the owner's PIN. The PIN screen checks the owner's PIN first, then staff PINs (one shared wrong-try counter). Staff mode: tabs Home/Products/Sales, a "Staff: name · Lock" bar; hidden: costs, profit, product edit/add/delete, stock add/reduce, barcode linking, void/return, customer edit/remove, payment void, Reports, Settings. Removing a staff member locks their open session (also after sync from the other phone).
 
+## Phase 20: Passwords, faster price updates, staff returns (done 2026-11-28)
+
+Done notes: `PasswordRule` (8+ characters, at least one symbol) for create, change and reset; signing in with an older password still works. Forgot password emails a code (`resetPasswordForEmail`, then `verifyOTP(type: recovery)` and `updateUser`); the reset email template must show `{{ .Token }}` (docs/PHASE-20-PASSWORD-SETUP.md). Settings → Account → Change password re-checks the current password first. The sign-in screen tells staff not to type their PIN there. Sync runs every 2 minutes while the app is open (was 15) and whenever the app comes back on screen, so a price changed on one phone shows on the other quickly. Staff can return items and reverse a sale as "Customer returned items" only; the reason records "(by name)".
+
 ---
 
 ## Open decisions (answers needed before the phase that uses them)

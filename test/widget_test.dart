@@ -74,8 +74,8 @@ void main() {
 
     final fields = find.byType(TextField);
     await tester.enterText(fields.at(0), 'mila.santos@example.com');
-    await tester.enterText(fields.at(1), 'tindahan2026');
-    await tester.enterText(fields.at(2), 'tindahan2026');
+    await tester.enterText(fields.at(1), 'tindahan@2026');
+    await tester.enterText(fields.at(2), 'tindahan@2026');
     await tester.ensureVisible(submit);
     await tester.tap(submit);
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));

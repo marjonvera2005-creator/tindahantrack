@@ -163,6 +163,7 @@ class SalesRepository {
     String saleId,
     ReverseReason reason, {
     String? note,
+    String? byStaff,
   }) =>
       guardDb(() async {
         final cleanNote =
@@ -170,8 +171,10 @@ class SalesRepository {
         if (reason == ReverseReason.other && cleanNote == null) {
           return const Err(AppFailure.invalidInput, SaleRule.reason);
         }
-        final reasonText =
-            cleanNote == null ? reason.label : '${reason.label}: $cleanNote';
+        final reasonText = _byStaff(
+          cleanNote == null ? reason.label : '${reason.label}: $cleanNote',
+          byStaff,
+        );
         if (reasonText.length > AppConstants.noteMax) {
           return const Err(AppFailure.invalidInput, SaleRule.reason);
         }
@@ -258,6 +261,10 @@ class SalesRepository {
 
   static const String returnReason = 'Customer returned some items';
 
+  /// Staff returns say who did them, e.g. "... (by Ana)".
+  static String _byStaff(String reason, String? name) =>
+      name == null ? reason : '$reason (by $name)';
+
   /// The customer brought back part of a sale. [returnedMilli] maps sale
   /// item id to how much came back.
   ///
@@ -268,8 +275,10 @@ class SalesRepository {
   /// new sale, or null when everything came back.
   Future<Result<Sale?>> returnItems(
     String saleId,
-    Map<String, int> returnedMilli,
-  ) => guardDb(() async {
+    Map<String, int> returnedMilli, {
+    String? byStaff,
+  }) => guardDb(() async {
+    final why = _byStaff(returnReason, byStaff);
     try {
       final result = await database.transaction((txn) async {
         final sale = await _sales.findById(txn, saleId);
@@ -316,7 +325,7 @@ class SalesRepository {
         if (problem != null) return Err<Sale?>(problem.$1, problem.$2);
 
         final now = _now();
-        await _returnAllToStock(txn, sale, returnReason, now);
+        await _returnAllToStock(txn, sale, why, now);
         Sale? replacement;
         if (kept.isNotEmpty) {
           final r = await createSaleInTransaction(
@@ -338,8 +347,8 @@ class SalesRepository {
           replacement = (r as Ok<Sale>).value;
         }
         final reason = replacement == null
-            ? returnReason
-            : '$returnReason. New receipt ${replacement.transactionNo}';
+            ? why
+            : '$why. New receipt ${replacement.transactionNo}';
         await _sales.update(txn, sale.reversed(at: now, reason: reason));
         return Ok<Sale?>(replacement);
       });

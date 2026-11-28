@@ -157,7 +157,7 @@ abstract final class AppStrings {
   static String get confirmPasswordLabel =>
       _t('confirmPasswordLabel', 'Confirm password');
   static String get passwordHelper =>
-      _t('passwordHelper', 'At least 8 characters.');
+      _t('passwordHelper', 'At least 8 characters, with a symbol like @ # !');
   static String get createAccountButton =>
       _t('createAccountButton', 'Create account');
   static String get signInButton =>
@@ -209,6 +209,10 @@ abstract final class AppStrings {
           'Too many tries. Wait a minute, then try again.',
         AuthFailure.signupDisabled =>
           'New accounts are turned off in this cloud project.',
+        AuthFailure.badCode =>
+          'That code is wrong or too old. Send a new code.',
+        AuthFailure.samePassword =>
+          'That is your current password. Choose a different one.',
         AuthFailure.unknown => 'Something went wrong. Please try again.',
       };
 
@@ -1738,7 +1742,7 @@ abstract final class AppStrings {
   static String get staffSettingsSubtitle =>
       _t('staffSettingsSubtitle', 'Helpers with their own PIN');
   static String get staffIntro =>
-      _t('staffIntro', "Staff open the app with their own PIN. They can sell, scan, check stock and handle utang. They can't see profit or reports, change products or prices, or undo sales.");
+      _t('staffIntro', "Staff open the app with their own PIN. They can sell, scan, check stock, handle utang and take back returned items. They can't see profit or reports, or change products or prices. Every sale and return shows who did it.");
   static String get staffNeedsPinTitle =>
       _t('staffNeedsPinTitle', 'Set your PIN first');
   static String get staffNeedsPinMessage =>
@@ -1799,4 +1803,42 @@ abstract final class AppStrings {
       _tl
           ? TaglishStrings.scanNotLinkedStaff(code)
           : "Barcode $code isn't linked to a product yet. Search the product by name, and ask the owner to link it.";
+
+  // Passwords (Phase 20)
+  static String get passwordNeedsSymbol =>
+      _t('passwordNeedsSymbol', "Add a symbol, like @ # ! or \$.");
+  static String get forgotPassword =>
+      _t('forgotPassword', "Forgot password?");
+  static String get resetTitle =>
+      _t('resetTitle', "Reset password");
+  static String get resetIntro =>
+      _t('resetIntro', "Type your account email. We'll send you a code to make a new password.");
+  static String get sendCode =>
+      _t('sendCode', "Send code");
+  static String get codeLabel =>
+      _t('codeLabel', "Code from the email");
+  static String get codeInvalid =>
+      _t('codeInvalid', "Type the code from the email (numbers only).");
+  static String get newPasswordLabel =>
+      _t('newPasswordLabel', "New password");
+  static String get confirmNewPasswordLabel =>
+      _t('confirmNewPasswordLabel', "Type the new password again");
+  static String get saveNewPassword =>
+      _t('saveNewPassword', "Save new password");
+  static String get resendCode =>
+      _t('resendCode', "Send a new code");
+  static String get changePasswordTitle =>
+      _t('changePasswordTitle', "Change password");
+  static String get changePasswordSubtitle =>
+      _t('changePasswordSubtitle', "Needs internet");
+  static String get currentPasswordLabel =>
+      _t('currentPasswordLabel', "Current password");
+  static String get passwordChanged =>
+      _t('passwordChanged', "Password changed. Use the new one the next time you sign in on any phone.");
+  static String get signInStaffHint =>
+      _t('signInStaffHint', "Staff: don't type your PIN here. The owner signs in once; then you use your PIN.");
+  static String resetCodeSent(String email) =>
+      _tl
+          ? TaglishStrings.resetCodeSent(email)
+          : 'We sent a code to $email. It can take a minute. Check Spam too.';
 }

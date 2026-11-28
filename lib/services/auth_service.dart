@@ -15,6 +15,12 @@ enum AuthFailure {
   emailNotConfirmed,
   rateLimited,
   signupDisabled,
+
+  /// The 6-digit reset code is wrong or too old.
+  badCode,
+
+  /// The new password is the same as the old one.
+  samePassword,
   unknown,
 }
 
@@ -45,6 +51,19 @@ abstract interface class AuthService {
 
   /// Clears the cloud session on this phone. Never throws.
   Future<void> signOut();
+
+  /// Emails a 6-digit code for a forgotten password. Null when sent.
+  Future<AuthFailure?> sendResetCode(String email);
+
+  /// Checks the emailed code, sets [newPassword] and signs in.
+  Future<AuthOutcome> resetWithCode(
+    String email,
+    String code,
+    String newPassword,
+  );
+
+  /// Sets a new password for the signed-in account. Null when saved.
+  Future<AuthFailure?> changePassword(String newPassword);
 
   /// True while a usable cloud session exists (needed only for sync).
   bool get hasCloudSession;
@@ -98,6 +117,53 @@ class SupabaseAuthService implements AuthService {
   }
 
   @override
+  Future<AuthFailure?> sendResetCode(String email) async {
+    try {
+      await _auth.resetPasswordForEmail(email.trim()).timeout(_timeout);
+      return null;
+    } catch (e) {
+      return mapAuthError(e);
+    }
+  }
+
+  @override
+  Future<AuthOutcome> resetWithCode(
+    String email,
+    String code,
+    String newPassword,
+  ) async {
+    try {
+      final res = await _auth
+          .verifyOTP(
+            email: email.trim(),
+            token: code.trim(),
+            type: OtpType.recovery,
+          )
+          .timeout(_timeout);
+      final user = res.user;
+      if (user == null) return const AuthFailed(AuthFailure.badCode);
+      await _auth
+          .updateUser(UserAttributes(password: newPassword))
+          .timeout(_timeout);
+      return AuthSuccess(DeviceOwner(userId: user.id, email: user.email ?? ''));
+    } catch (e) {
+      return AuthFailed(mapAuthError(e));
+    }
+  }
+
+  @override
+  Future<AuthFailure?> changePassword(String newPassword) async {
+    try {
+      await _auth
+          .updateUser(UserAttributes(password: newPassword))
+          .timeout(_timeout);
+      return null;
+    } catch (e) {
+      return mapAuthError(e);
+    }
+  }
+
+  @override
   Future<void> signOut() async {
     try {
       await _auth.signOut(scope: SignOutScope.local).timeout(_timeout);
@@ -133,6 +199,11 @@ AuthFailure mapAuthError(Object error) {
       case 'over_request_rate_limit':
       case 'over_email_send_rate_limit':
         return AuthFailure.rateLimited;
+      case 'otp_expired':
+      case 'otp_disabled':
+        return AuthFailure.badCode;
+      case 'same_password':
+        return AuthFailure.samePassword;
       case 'signup_disabled':
       case 'email_provider_disabled':
         return AuthFailure.signupDisabled;

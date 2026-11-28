@@ -23,6 +23,7 @@ import '../../products/screens/import_products_screen.dart';
 import '../../products/screens/product_list_screen.dart';
 import '../../staff/screens/staff_screen.dart';
 import '../../sync/screens/sync_backup_screen.dart';
+import 'change_password_screen.dart';
 import 'component_gallery_screen.dart';
 
 /// Settings tab. Phase 10 adds backup settings.
@@ -220,6 +221,17 @@ class SettingsScreen extends StatelessWidget {
                   auth.hasCloudSession
                       ? AppStrings.cloudConnected
                       : AppStrings.cloudWaiting,
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.key_outlined),
+                title: Text(AppStrings.changePasswordTitle),
+                subtitle: Text(AppStrings.changePasswordSubtitle),
+                trailing: const Icon(AppIcons.caretRight),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ChangePasswordScreen(),
+                  ),
                 ),
               ),
               ListTile(

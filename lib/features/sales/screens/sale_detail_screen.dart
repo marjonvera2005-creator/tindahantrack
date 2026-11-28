@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../providers/app_lock_provider.dart';
 import '../../../providers/staff_mode.dart';
 import '../../customers/screens/customers_screen.dart';
 import '../widgets/return_items_sheet.dart';
@@ -74,6 +75,7 @@ class _SaleDetailView extends StatelessWidget {
       builder: (_) => _ReverseSheet(
         sale: sale,
         sales: context.read<SessionProvider>().session.sales,
+        byStaff: context.read<AppLockProvider>().staff?.name,
       ),
     );
     if (done == true) {
@@ -95,6 +97,7 @@ class _SaleDetailView extends StatelessWidget {
       sale: sale,
       items: items,
       sales: context.read<SessionProvider>().session.sales,
+      byStaff: context.read<AppLockProvider>().staff?.name,
     );
     if (done == null) return;
     final kept = done.kept;
@@ -312,7 +315,8 @@ class _Receipt extends StatelessWidget {
             ),
           ),
         ),
-        if (!sale.isReversed && !staff) ...[
+        // Staff can take back returned items too; the receipt says who.
+        if (!sale.isReversed) ...[
           const SizedBox(height: AppSpacing.xxl),
           // Part of the sale came back (only when there's more than one).
           if (items.length > 1 ||
@@ -339,17 +343,25 @@ class _Receipt extends StatelessWidget {
 
 /// SL04: reason chips, then one transaction returning every item to stock.
 class _ReverseSheet extends StatefulWidget {
-  const _ReverseSheet({required this.sale, required this.sales});
+  const _ReverseSheet({
+    required this.sale,
+    required this.sales,
+    this.byStaff,
+  });
 
   final Sale sale;
   final SalesRepository sales;
+
+  /// Staff may only reverse because the customer returned everything.
+  final String? byStaff;
 
   @override
   State<_ReverseSheet> createState() => _ReverseSheetState();
 }
 
 class _ReverseSheetState extends State<_ReverseSheet> {
-  ReverseReason? _reason;
+  late ReverseReason? _reason =
+      widget.byStaff == null ? null : ReverseReason.customerReturned;
   final _note = TextEditingController();
   bool _attempted = false;
   bool _saving = false;
@@ -382,6 +394,7 @@ class _ReverseSheetState extends State<_ReverseSheet> {
       widget.sale.id,
       reason,
       note: _note.text,
+      byStaff: widget.byStaff,
     );
     if (!mounted) return;
     if (result is Ok) {
@@ -423,6 +436,8 @@ class _ReverseSheetState extends State<_ReverseSheet> {
                 runSpacing: AppSpacing.sm,
                 children: [
                   for (final r in ReverseReason.values)
+                    if (widget.byStaff == null ||
+                        r == ReverseReason.customerReturned)
                     ChoiceChip(
                       label: Text(r.label),
                       selected: _reason == r,

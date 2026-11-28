@@ -105,6 +105,41 @@ void main() {
     expect((await s.staff.find(ana.id))!.name, 'Ana');
   });
 
+  test('returns done by staff say who did them', () async {
+    final s = await open();
+    final p = await coke(s);
+    final whole = await sell(s, p);
+    final r = await s.sales.reverseSale(
+      whole.id,
+      ReverseReason.customerReturned,
+      byStaff: 'Ana',
+    );
+    expect((r as Ok<Sale>).value.reversalReason,
+        'Customer returned items (by Ana)');
+
+    final two = (await s.sales.createSale(SaleDraft(
+      id: s.sales.newSaleId(),
+      lines: [
+        SaleLineDraft(
+          productId: p.id,
+          quantityMilli: 2000,
+          unitPriceCentavos: 2000,
+        ),
+      ],
+    )) as Ok<Sale>)
+        .value;
+    final item = (await s.sales.items(two.id)).single;
+    final kept = ((await s.sales.returnItems(
+      two.id,
+      {item.id: 1000},
+      byStaff: 'Ana',
+    )) as Ok<Sale?>)
+        .value!;
+    final old = (await s.sales.find(two.id))!;
+    expect(old.reversalReason,
+        'Customer returned some items (by Ana). New receipt ${kept.transactionNo}');
+  });
+
   test("the owner's list shows what each staff sold today", () async {
     final s = await open();
     final ana = (await add(s, 'Ana', '5678') as Ok<StaffMember>).value;

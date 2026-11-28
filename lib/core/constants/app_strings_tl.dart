@@ -41,7 +41,7 @@ const Map<String, String> taglishTexts = {
   'emailLabel': 'Email',
   'passwordLabel': 'Password',
   'confirmPasswordLabel': 'Ulitin ang password',
-  'passwordHelper': 'Hindi bababa sa 8 characters.',
+  'passwordHelper': 'Hindi bababa sa 8 characters, may simbolo gaya ng @ # !',
   'createAccountButton': 'Gumawa ng account',
   'signInButton': 'Mag-sign in',
   'switchToSignIn': 'May account na? Mag-sign in',
@@ -625,10 +625,28 @@ const Map<String, String> taglishTexts = {
   'languageEnglish': 'English',
   'languageTaglish': 'Taglish',
 
+  // Passwords (Phase 20)
+  'passwordNeedsSymbol': "Maglagay ng simbolo, gaya ng @ # ! o \$.",
+  'forgotPassword': "Nakalimutan ang password?",
+  'resetTitle': "I-reset ang password",
+  'resetIntro': "I-type ang email ng account mo. Padadalhan ka namin ng code para gumawa ng bagong password.",
+  'sendCode': "Ipadala ang code",
+  'codeLabel': "Code mula sa email",
+  'codeInvalid': "I-type ang code mula sa email (numero lang).",
+  'newPasswordLabel': "Bagong password",
+  'confirmNewPasswordLabel': "I-type ulit ang bagong password",
+  'saveNewPassword': "I-save ang bagong password",
+  'resendCode': "Magpadala ng bagong code",
+  'changePasswordTitle': "Palitan ang password",
+  'changePasswordSubtitle': "Kailangan ng internet",
+  'currentPasswordLabel': "Kasalukuyang password",
+  'passwordChanged': "Napalitan na ang password. Gamitin ang bago sa susunod na pag-sign in sa kahit anong phone.",
+  'signInStaffHint': "Tauhan: huwag i-type dito ang PIN mo. Ang may-ari ang magsa-sign in; saka mo gagamitin ang PIN mo.",
+
   // Staff (Phase 19)
   'staffTitle': 'Tauhan',
   'staffSettingsSubtitle': 'Mga katulong na may sariling PIN',
-  'staffIntro': 'Bubuksan ng tauhan ang app gamit ang sariling PIN. Puwede silang magbenta, mag-scan, tumingin ng stock at mag-utang. Hindi nila makikita ang tubo o reports, at hindi sila makakapag-edit ng produkto, presyo, o makaka-cancel ng benta.',
+  'staffIntro': 'Bubuksan ng tauhan ang app gamit ang sariling PIN. Puwede silang magbenta, mag-scan, tumingin ng stock, mag-utang at tumanggap ng ibinalik na produkto. Hindi nila makikita ang tubo o reports, at hindi sila makakapag-edit ng produkto o presyo. Nakikita kung sino ang nagbenta at nagbalik.',
   'staffNeedsPinTitle': 'Mag-set muna ng sariling PIN',
   'staffNeedsPinMessage': 'Sa PIN screen malalaman ng app kung sino ang gumagamit. I-set muna ang PIN mo, saka magdagdag ng tauhan.',
   'staffEmpty': 'Wala pang tauhan. I-tap ang "Magdagdag ng tauhan" para bigyan ng sariling PIN.',
@@ -696,6 +714,10 @@ abstract final class TaglishStrings {
       'Masyadong maraming subok. Maghintay ng isang minuto.',
     AuthFailure.signupDisabled =>
       'Naka-off ang paggawa ng bagong account sa cloud project na ito.',
+    AuthFailure.badCode =>
+      'Mali o luma na ang code. Magpadala ng bagong code.',
+    AuthFailure.samePassword =>
+      'Iyan ang kasalukuyang password mo. Pumili ng iba.',
     AuthFailure.unknown => 'May nagkaproblema. Subukan ulit.',
   };
 
@@ -957,4 +979,6 @@ abstract final class TaglishStrings {
       'Hindi na makakapasok si $name. Mananatili ang mga dati niyang benta.';
   static String scanNotLinkedStaff(String code) =>
       'Hindi pa naka-link ang barcode $code. Hanapin ang produkto sa pangalan at sabihan ang may-ari na i-link ito.';
+  static String resetCodeSent(String email) =>
+      'Nagpadala kami ng code sa $email. Puwedeng tumagal ng isang minuto. Tingnan din ang Spam.';
 }

@@ -26,11 +26,17 @@ Future<ReturnDone?> showReturnItemsSheet(
   required Sale sale,
   required List<SaleItem> items,
   required SalesRepository sales,
+  String? byStaff,
 }) => showModalBottomSheet<ReturnDone>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
-  builder: (_) => _ReturnSheet(sale: sale, items: items, sales: sales),
+  builder: (_) => _ReturnSheet(
+    sale: sale,
+    items: items,
+    sales: sales,
+    byStaff: byStaff,
+  ),
 );
 
 class _ReturnSheet extends StatefulWidget {
@@ -38,11 +44,15 @@ class _ReturnSheet extends StatefulWidget {
     required this.sale,
     required this.items,
     required this.sales,
+    this.byStaff,
   });
 
   final Sale sale;
   final List<SaleItem> items;
   final SalesRepository sales;
+
+  /// The staff member doing the return, or null for the owner.
+  final String? byStaff;
 
   @override
   State<_ReturnSheet> createState() => _ReturnSheetState();
@@ -102,9 +112,11 @@ class _ReturnSheetState extends State<_ReturnSheet> {
       _saving = true;
       _error = null;
     });
-    final r = await widget.sales.returnItems(widget.sale.id, {
-      for (final i in widget.items) i.id: _back(i)!,
-    });
+    final r = await widget.sales.returnItems(
+      widget.sale.id,
+      {for (final i in widget.items) i.id: _back(i)!},
+      byStaff: widget.byStaff,
+    );
     if (!mounted) return;
     switch (r) {
       case Ok(:final value):

@@ -7,9 +7,11 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/utils/password_rule.dart';
 import '../../../core/widgets/field_shell.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../services/auth_service.dart';
+import 'forgot_password_screen.dart';
 
 enum AuthMode { createAccount, signIn }
 
@@ -58,9 +60,8 @@ class _AuthScreenState extends State<AuthScreen> {
   String? get _passwordError {
     if (!_attempted) return null;
     if (_password.text.isEmpty) return AppStrings.passwordRequired;
-    if (_isCreate && _password.text.length < 8) {
-      return AppStrings.passwordTooShort;
-    }
+    // New passwords follow the rule; an older password still signs in.
+    if (_isCreate) return passwordProblemText(_password.text);
     return null;
   }
 
@@ -200,6 +201,25 @@ class _AuthScreenState extends State<AuthScreen> {
                 onSubmitted: (_) => _isCreate ? null : _submit(),
               ),
             ),
+            if (!_isCreate) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Align(
+                alignment: Alignment.centerRight,
+                child: AppButton.text(
+                  label: AppStrings.forgotPassword,
+                  onPressed: _submitting
+                      ? null
+                      : () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => ForgotPasswordScreen(
+                              initialEmail: _email.text.trim(),
+                            ),
+                          ),
+                        ),
+                ),
+              ),
+              Text(AppStrings.signInStaffHint, style: AppTypography.caption),
+            ],
             if (_isCreate) ...[
               const SizedBox(height: AppSpacing.xl),
               FieldShell(
@@ -277,3 +297,12 @@ class _Banner extends StatelessWidget {
     );
   }
 }
+
+/// The message for a new password that breaks [PasswordRule], or null.
+String? passwordProblemText(String password) =>
+    switch (PasswordRule.check(password)) {
+      PasswordProblem.empty => AppStrings.passwordRequired,
+      PasswordProblem.tooShort => AppStrings.passwordTooShort,
+      PasswordProblem.noSymbol => AppStrings.passwordNeedsSymbol,
+      null => null,
+    };

@@ -49,7 +49,9 @@ class SyncService extends ChangeNotifier {
   final DateTime Function() _now;
 
   static const Duration debounce = Duration(seconds: 10);
-  static const Duration periodic = Duration(minutes: 15);
+  /// While the app is open: a price changed on one phone shows on the
+  /// other (for example the staff's) within about this long.
+  static const Duration periodic = Duration(minutes: 2);
   static const List<Duration> backoff = [
     Duration(seconds: 5),
     Duration(seconds: 15),

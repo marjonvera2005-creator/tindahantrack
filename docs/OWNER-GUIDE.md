@@ -35,7 +35,8 @@ Edit a product → turn on **Comes in packs (tingi)** → e.g. pack name "box", 
 ## Staff (helpers)
 - First set your own PIN: **Settings → Set PIN**.
 - **Settings → Staff → Add staff**: type their name and give them a PIN (same number of digits as yours).
-- The staff types **their** PIN on the PIN screen. They see only Home, Products and Sales: they can sell, scan, check stock and handle utang. No profit, costs, reports, settings, price changes or cancelling sales.
+- The staff types **their** PIN on the PIN screen. They see only Home, Products and Sales: they can sell, scan, check stock, handle utang and take back returned items (the receipt says "by Ana"). No profit, costs, reports, settings or price changes.
+- **Forgot your password?** Sign in screen → **Forgot password?** → a code comes to your email. **Change it:** Settings → Account → Change password. New passwords need 8+ characters and a symbol like @ # !.
 - Tap **Lock** (above the tabs) to give the phone back; your PIN opens everything again.
 - Each sale shows **"Sold by …"**. Settings → Staff shows what each one sold today.
 - **Remove** a staff member and their PIN stops working at once (on both phones after backup).

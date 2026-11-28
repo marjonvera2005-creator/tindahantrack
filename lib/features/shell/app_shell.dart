@@ -137,6 +137,15 @@ class _AppShellState extends State<AppShell>
 
   StreamSubscription<Set<AppTable>>? _staffChanges;
 
+  /// Back on screen: fetch the other phone's changes (new prices, staff)
+  /// right away instead of waiting for the next timed sync.
+  late final AppLifecycleListener _lifecycle = AppLifecycleListener(
+    onResume: () {
+      final session = context.read<SessionProvider>();
+      if (session.hasSession) unawaited(session.session.sync.sync());
+    },
+  );
+
   /// A removed staff member is sent back to the PIN screen at once, also
   /// when the removal arrives from the other phone.
   Future<void> _checkStaffStillActive() async {
@@ -157,6 +166,7 @@ class _AppShellState extends State<AppShell>
     _alertTaps = context.read<AppServices>().notifications.taps;
     _alertTaps.addListener(_openTappedAlert);
     WidgetsBinding.instance.addPostFrameCallback((_) => _openTappedAlert());
+    _lifecycle; // starts listening
     final session = context.read<SessionProvider>();
     if (session.hasSession) {
       _staffChanges = session.session.changes
@@ -186,6 +196,7 @@ class _AppShellState extends State<AppShell>
   void dispose() {
     _alertTaps.removeListener(_openTappedAlert);
     _staffChanges?.cancel();
+    _lifecycle.dispose();
     _tabs.removeListener(_onTab);
     _tabs.dispose();
     _switch.dispose();
