@@ -1814,7 +1814,7 @@ abstract final class AppStrings {
   static String get resetIntro =>
       _t('resetIntro', "Type your account email. We'll send you a code to make a new password.");
   static String get sendCode =>
-      _t('sendCode', "Send code");
+      _t('sendCode', "Send reset email");
   static String get codeLabel =>
       _t('codeLabel', "Code from the email");
   static String get codeInvalid =>
@@ -1826,7 +1826,7 @@ abstract final class AppStrings {
   static String get saveNewPassword =>
       _t('saveNewPassword', "Save new password");
   static String get resendCode =>
-      _t('resendCode', "Send a new code");
+      _t('resendCode', "Send again");
   static String get changePasswordTitle =>
       _t('changePasswordTitle', "Change password");
   static String get changePasswordSubtitle =>
@@ -1841,4 +1841,34 @@ abstract final class AppStrings {
       _tl
           ? TaglishStrings.resetCodeSent(email)
           : 'We sent a code to $email. It can take a minute. Check Spam too.';
+  static String get resetLinkHow =>
+      _t('resetLinkHow', "Open that email on THIS phone and tap \"Reset password\". TindahanTrack opens so you can choose a new password.");
+  static String get typeCodeInstead =>
+      _t('typeCodeInstead', "The email has a number code instead");
+  static String get newPasswordTitle =>
+      _t('newPasswordTitle', "Choose a new password");
+  static String resetLinkSent(String email) =>
+      _tl
+          ? TaglishStrings.resetLinkSent(email)
+          : 'We sent an email to $email. It can take a minute. Check Spam too.';
+  static String newPasswordFor(String email) =>
+      _tl
+          ? TaglishStrings.newPasswordFor(email)
+          : 'Type a new password for $email.';
+
+  // Scanner quantity (Phase 21)
+  static String get howMany =>
+      _t('howMany', 'How many?');
+  static String get howManyError =>
+      _t('howManyError', 'Type a number from 1 to 9999.');
+  static String get ok =>
+      _t('ok', 'OK');
+  static String howManyLabel(String current) =>
+      _tl
+          ? TaglishStrings.howManyLabel(current)
+          : 'Now: $current';
+  static String scanRemoved(String name) =>
+      _tl
+          ? TaglishStrings.scanRemoved(name)
+          : 'Removed $name from the sale.';
 }

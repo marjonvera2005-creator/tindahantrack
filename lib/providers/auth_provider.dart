@@ -30,6 +30,12 @@ class AuthProvider extends ChangeNotifier {
   DeviceOwner? _owner;
   bool _hasCloudSession = false;
   StreamSubscription<bool>? _sessionSub;
+  StreamSubscription<DeviceOwner>? _recoverySub;
+  DeviceOwner? _recovery;
+
+  /// Set when the email's reset link opened the app: the app asks for a
+  /// new password before anything else.
+  DeviceOwner? get recovery => _recovery;
 
   AuthStatus get status => _status;
   DeviceOwner? get owner => _owner;
@@ -51,6 +57,32 @@ class AuthProvider extends ChangeNotifier {
         // Refresh failures while offline arrive here; sync retries later.
       },
     );
+    _recoverySub = _auth.passwordRecoveries.listen(
+      (owner) {
+        _recovery = owner;
+        notifyListeners();
+      },
+      onError: (Object _) {
+        // A broken or old link: nothing to do, the user can ask again.
+      },
+    );
+    notifyListeners();
+  }
+
+  /// After the reset link: saves [newPassword] and signs in.
+  Future<AuthFailure?> finishRecovery(String newPassword) async {
+    final owner = _recovery;
+    if (owner == null) return AuthFailure.unknown;
+    final failure = await _auth.changePassword(newPassword);
+    if (failure != null) return failure;
+    _recovery = null;
+    await _complete(Future.value(AuthSuccess(owner)));
+    return null;
+  }
+
+  /// "Cancel" on the new-password screen.
+  void cancelRecovery() {
+    _recovery = null;
     notifyListeners();
   }
 
@@ -125,6 +157,7 @@ class AuthProvider extends ChangeNotifier {
   @override
   void dispose() {
     _sessionSub?.cancel();
+    _recoverySub?.cancel();
     super.dispose();
   }
 }

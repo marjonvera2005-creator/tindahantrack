@@ -280,23 +280,82 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
         AppStrings.onlyLeft(Quantity.format(p.stockQtyMilli, p.unit), p.name),
       );
     }
+    late final _Line line;
     setState(() {
       _formError = null;
       if (existing == null) {
-        _lines.add(_Line(p));
+        line = _Line(p);
+        _lines.add(line);
       } else {
         existing.product = p;
         _addOne(existing);
+        line = existing;
       }
     });
+    return _scanFeedback(line);
+  }
+
+  /// "Added Coke (6 pcs)…" plus − 6 + on the scanner, so 6 of the same
+  /// item need one scan.
+  ScanFeedback _scanFeedback(_Line l) {
+    final p = l.product;
+    final qty = _qtyOf(l) ?? 0;
     return ScanFeedback.ok(
       AppStrings.scanAdded(
         p.name,
-        Quantity.format(next, p.unit),
-        Quantity.format(p.stockQtyMilli - next, p.unit),
+        Quantity.format(qty, p.unit),
+        Quantity.format(p.stockQtyMilli - qty, p.unit),
         Money.format(_total),
       ),
+      quantity: l.qty.text,
+      onStep: (step) async => _changeScanned(l, step),
+      onSetCount: (count) async => _setScanned(l, count),
     );
+  }
+
+  /// − or + on the scanner. − at 1 takes the item off the sale.
+  ScanFeedback _changeScanned(_Line l, int step) {
+    if (!_lines.contains(l)) {
+      return ScanFeedback.problem(AppStrings.scanRemoved(l.product.name));
+    }
+    final typed = Quantity.parse(l.qty.text, _typedUnit(l)).value ??
+        AppConstants.milliPerUnit;
+    final next = typed + step * AppConstants.milliPerUnit;
+    if (next <= 0) {
+      _remove(l);
+      return ScanFeedback.problem(AppStrings.scanRemoved(l.product.name));
+    }
+    return _setTyped(l, next);
+  }
+
+  ScanFeedback _setScanned(_Line l, int count) {
+    if (!_lines.contains(l)) {
+      return ScanFeedback.problem(AppStrings.scanRemoved(l.product.name));
+    }
+    return _setTyped(l, count * AppConstants.milliPerUnit);
+  }
+
+  /// Sets the typed quantity (pieces, or packs in pack mode) if the stock
+  /// allows it; otherwise keeps it and says how many are left.
+  ScanFeedback _setTyped(_Line l, int typedMilli) {
+    final p = l.product;
+    final pieces = l.byPack
+        ? typedMilli * p.packSizeMilli! ~/ 1000
+        : typedMilli;
+    if (pieces > p.stockQtyMilli) {
+      final f = _scanFeedback(l);
+      return ScanFeedback.ok(
+        AppStrings.onlyLeft(Quantity.format(p.stockQtyMilli, p.unit), p.name),
+        quantity: f.quantity,
+        onStep: f.onStep,
+        onSetCount: f.onSetCount,
+      );
+    }
+    setState(() {
+      _formError = null;
+      l.qty.text = Quantity.toInputString(typedMilli);
+    });
+    return _scanFeedback(l);
   }
 
   void _remove(_Line l) {

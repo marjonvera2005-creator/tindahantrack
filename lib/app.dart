@@ -9,6 +9,7 @@ import 'core/constants/app_strings.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/app_logo.dart';
 import 'core/widgets/error_state.dart';
+import 'features/authentication/screens/new_password_screen.dart';
 import 'features/authentication/screens/pin_lock_screen.dart';
 import 'features/authentication/screens/pin_setup_screen.dart';
 import 'features/authentication/screens/store_setup_screen.dart';
@@ -18,6 +19,9 @@ import 'features/shell/app_shell.dart';
 import 'providers/app_lock_provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/session_provider.dart';
+
+/// The app's main navigator (the reset link closes sign-in screens).
+final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
 class TindahanTrackApp extends StatelessWidget {
   const TindahanTrackApp({
@@ -47,6 +51,7 @@ class TindahanTrackApp extends StatelessWidget {
         valueListenable: AppStrings.language,
         builder: (context, language, _) => MaterialApp(
           key: ValueKey(language),
+          navigatorKey: appNavigatorKey,
           title: AppConstants.appName,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(),
@@ -56,7 +61,13 @@ class TindahanTrackApp extends StatelessWidget {
           // stay visible behind it.
           builder: (context, child) => MediaQuery.withClampedTextScaling(
             maxScaleFactor: 1.3,
-            child: Stack(children: [child!, const _LockOverlay()]),
+            child: Stack(
+              children: [
+                child!,
+                const _LockOverlay(),
+                const _RecoveryOverlay(),
+              ],
+            ),
           ),
           home: const RootGate(),
         ),
@@ -129,6 +140,31 @@ class _LockOverlay extends StatelessWidget {
         child: Navigator(
           onGenerateRoute: (_) =>
               MaterialPageRoute<void>(builder: (_) => const PinLockScreen()),
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown when Supabase's "Reset password" link opens the app.
+class _RecoveryOverlay extends StatelessWidget {
+  const _RecoveryOverlay();
+
+  @override
+  Widget build(BuildContext context) {
+    final recovering = context.select<AuthProvider, bool>(
+      (a) => a.recovery != null,
+    );
+    if (!recovering) return const SizedBox.shrink();
+    return Positioned.fill(
+      child: HeroControllerScope.none(
+        child: Navigator(
+          onGenerateRoute: (_) => MaterialPageRoute<void>(
+            builder: (_) => NewPasswordScreen(
+              onDone: () => appNavigatorKey.currentState
+                  ?.popUntil((route) => route.isFirst),
+            ),
+          ),
         ),
       ),
     );

@@ -40,6 +40,14 @@ class FakeAuthService implements AuthService {
     cloudSession = false;
   }
 
+  final _recoveries = StreamController<DeviceOwner>.broadcast();
+
+  /// Simulates the reset link opening the app.
+  void emitRecovery(DeviceOwner owner) => _recoveries.add(owner);
+
+  @override
+  Stream<DeviceOwner> get passwordRecoveries => _recoveries.stream;
+
   AuthFailure? nextResetFailure;
   AuthFailure? nextChangeFailure;
   final List<String> calls = [];

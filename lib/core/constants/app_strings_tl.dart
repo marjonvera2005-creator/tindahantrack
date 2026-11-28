@@ -630,18 +630,25 @@ const Map<String, String> taglishTexts = {
   'forgotPassword': "Nakalimutan ang password?",
   'resetTitle': "I-reset ang password",
   'resetIntro': "I-type ang email ng account mo. Padadalhan ka namin ng code para gumawa ng bagong password.",
-  'sendCode': "Ipadala ang code",
+  'sendCode': "Ipadala ang reset email",
   'codeLabel': "Code mula sa email",
   'codeInvalid': "I-type ang code mula sa email (numero lang).",
   'newPasswordLabel': "Bagong password",
   'confirmNewPasswordLabel': "I-type ulit ang bagong password",
   'saveNewPassword': "I-save ang bagong password",
-  'resendCode': "Magpadala ng bagong code",
+  'resendCode': "Ipadala ulit",
   'changePasswordTitle': "Palitan ang password",
   'changePasswordSubtitle': "Kailangan ng internet",
   'currentPasswordLabel': "Kasalukuyang password",
   'passwordChanged': "Napalitan na ang password. Gamitin ang bago sa susunod na pag-sign in sa kahit anong phone.",
   'signInStaffHint': "Tauhan: huwag i-type dito ang PIN mo. Ang may-ari ang magsa-sign in; saka mo gagamitin ang PIN mo.",
+
+  'resetLinkHow': "Buksan ang email sa PHONE NA ITO at i-tap ang \"Reset password\". Bubukas ang TindahanTrack para makapili ka ng bagong password.",
+  'typeCodeInstead': "May numerong code ang email",
+  'newPasswordTitle': "Pumili ng bagong password",
+
+  'howMany': 'Ilan?',
+  'howManyError': 'Mag-type ng numero mula 1 hanggang 9999.',
 
   // Staff (Phase 19)
   'staffTitle': 'Tauhan',
@@ -981,4 +988,10 @@ abstract final class TaglishStrings {
       'Hindi pa naka-link ang barcode $code. Hanapin ang produkto sa pangalan at sabihan ang may-ari na i-link ito.';
   static String resetCodeSent(String email) =>
       'Nagpadala kami ng code sa $email. Puwedeng tumagal ng isang minuto. Tingnan din ang Spam.';
+  static String resetLinkSent(String email) =>
+      'Nagpadala kami ng email sa $email. Puwedeng tumagal ng isang minuto. Tingnan din ang Spam.';
+  static String newPasswordFor(String email) =>
+      'Mag-type ng bagong password para sa $email.';
+  static String howManyLabel(String current) => 'Ngayon: $current';
+  static String scanRemoved(String name) => 'Tinanggal ang $name sa benta.';
 }

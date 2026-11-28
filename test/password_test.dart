@@ -71,9 +71,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ForgotPasswordScreen), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'mila.santos@example.com');
-    await tester.tap(find.text('Send code'));
+    await tester.tap(find.text('Send reset email'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('We sent a code'), findsOneWidget);
+    expect(find.textContaining('We sent an email'), findsOneWidget);
+    expect(find.textContaining('tap "Reset password"'), findsOneWidget);
+    await tester.tap(find.text('The email has a number code instead'));
+    await tester.pumpAndSettle();
 
     final fields = find.byType(TextField);
     await tester.enterText(fields.at(1), '123456');
@@ -107,5 +110,37 @@ void main() {
         contains('reset:mila.santos@example.com:123456:new@pass2026'));
     expect(app.auth.status, AuthStatus.signedIn);
     expect(find.byType(AuthScreen), findsNothing);
+  });
+
+  testWidgets('the email link opens "Choose a new password", then signs in',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    final app = await pumpApp(tester);
+    expect(app.auth.status, AuthStatus.signedOut);
+
+    app.authService.emitRecovery(const DeviceOwner(
+      userId: 'user-1',
+      email: 'mila.santos@example.com',
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a new password'), findsOneWidget);
+
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'short');
+    await tester.enterText(fields.at(1), 'short');
+    await tester.tap(find.text('Save new password'));
+    await tester.pumpAndSettle();
+    expect(find.text('Use at least 8 characters.'), findsOneWidget);
+
+    await tester.enterText(fields.at(0), 'kerlyn@store');
+    await tester.enterText(fields.at(1), 'kerlyn@store');
+    await tester.tap(find.text('Save new password'));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+    expect(app.authService.calls, contains('change:kerlyn@store'));
+    expect(app.auth.status, AuthStatus.signedIn);
+    expect(find.text('Choose a new password'), findsNothing);
   });
 }

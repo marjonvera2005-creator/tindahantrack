@@ -33,6 +33,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _again = TextEditingController();
 
   bool _codeSent = false;
+  bool _useCode = false;
   bool _busy = false;
   bool _show = false;
   String? _emailError;
@@ -69,7 +70,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       if (failure == null) {
         _codeSent = true;
         _bannerIsError = false;
-        _banner = AppStrings.resetCodeSent(email);
+        _banner = AppStrings.resetLinkSent(email);
       } else {
         _bannerIsError = true;
         _banner = AppStrings.authFailureMessage(failure);
@@ -203,7 +204,20 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 isLoading: _busy,
                 onPressed: _sendCode,
               )
-            else ...[
+            else if (!_useCode) ...[
+              Text(AppStrings.resetLinkHow, style: AppTypography.body),
+              const SizedBox(height: AppSpacing.xl),
+              AppButton.secondary(
+                label: AppStrings.resendCode,
+                onPressed: _busy ? null : _sendCode,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AppButton.text(
+                label: AppStrings.typeCodeInstead,
+                expand: true,
+                onPressed: () => setState(() => _useCode = true),
+              ),
+            ] else ...[
               FieldShell(
                 label: AppStrings.codeLabel,
                 errorText: _codeError,

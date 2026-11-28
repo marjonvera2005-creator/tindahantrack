@@ -1,43 +1,35 @@
 # Phase 20: one-time Supabase setup for "Forgot password?"
 
-The app emails a **code** for a forgotten password. Supabase's standard reset
-email only has a link, so change it once to show the code.
+Free Supabase projects can't edit email templates (since June 2026) unless
+they add their own email sender. So the app uses Supabase's standard reset
+email and its **Reset password** link, which opens the app.
 
-## 1. Put the code in the reset email
+## The one step: allow the app's link
 
 1. Open your project at supabase.com.
-2. Go to **Authentication → Emails** (or **Email Templates**) → **Reset Password**.
-3. Set the **Subject** to:
+2. Go to **Authentication → URL Configuration**.
+3. Under **Redirect URLs**, click **Add URL** and paste:
 
    ```
-   Your TindahanTrack reset code
+   ph.tindahantrack://reset-password
    ```
 
-4. Replace the **Body** with:
+4. Click **Save**.
 
-   ```html
-   <h2>Reset your TindahanTrack password</h2>
-   <p>Type this code in the app:</p>
-   <p style="font-size:28px;font-weight:bold;letter-spacing:4px">{{ .Token }}</p>
-   <p>The code works for 1 hour. If you didn't ask for it, ignore this email.</p>
-   ```
+## How the owner uses it
 
-5. Click **Save**.
+1. Sign in screen → **Forgot password?** → type the email → **Send reset email**.
+2. Open the email **on the same phone** and tap **Reset password**.
+3. TindahanTrack opens on **Choose a new password**. New passwords need 8+
+   characters and a symbol like @ # !.
 
-## 2. Password length (optional)
+## Good to know
 
-**Authentication → Sign In / Providers → Email**: set **Minimum password
-length** to **8**. Leave **Required characters** on "No required characters".
-The app already asks for a symbol. Supabase's own symbol setting also requires
-capital letters, which would refuse passwords like `kerlyn@store`.
-
-## 3. Good to know
-
+- Open the link on the phone where you tapped "Forgot password?". A link
+  opened on a computer or another phone won't work. Ask again from that phone.
 - Supabase's built-in email sender only sends a few emails per hour, and only
-  to the email addresses of your Supabase project's team. Your own email works.
-  If other store owners use your project later, add your own email sender
-  (Authentication → Emails → SMTP settings).
-- Check the **Spam** folder if the code doesn't arrive in a minute.
-- Your current password still works for signing in. The new rule (8+
-  characters with a symbol) applies when you create, change or reset a
-  password.
+  to your Supabase project team's email addresses. Check **Spam** too.
+- If you later add your own email sender (SMTP), you can also change the
+  reset email to show a code with `{{ .Token }}`; the app has a "The email
+  has a number code instead" option for that.
+- Your current password still works for signing in.

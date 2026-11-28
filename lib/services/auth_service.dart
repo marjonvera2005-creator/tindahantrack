@@ -52,8 +52,13 @@ abstract interface class AuthService {
   /// Clears the cloud session on this phone. Never throws.
   Future<void> signOut();
 
-  /// Emails a 6-digit code for a forgotten password. Null when sent.
+  /// Emails a reset link (and a code, if the email template shows one).
+  /// Null when sent.
   Future<AuthFailure?> sendResetCode(String email);
+
+  /// The reset link was opened on this phone: the account is signed in
+  /// for a moment so a new password can be set.
+  Stream<DeviceOwner> get passwordRecoveries;
 
   /// Checks the emailed code, sets [newPassword] and signs in.
   Future<AuthOutcome> resetWithCode(
@@ -78,6 +83,24 @@ class SupabaseAuthService implements AuthService {
   final GoTrueClient _auth;
 
   static const Duration _timeout = Duration(seconds: 20);
+
+  /// Where Supabase's "Reset password" link sends the phone. Must be in
+  /// Supabase → Authentication → URL Configuration → Redirect URLs.
+  static const String resetRedirect = 'ph.tindahantrack://reset-password';
+
+  @override
+  Stream<DeviceOwner> get passwordRecoveries => _auth.onAuthStateChange
+      .where(
+        (s) =>
+            s.event == AuthChangeEvent.passwordRecovery &&
+            s.session != null,
+      )
+      .map(
+        (s) => DeviceOwner(
+          userId: s.session!.user.id,
+          email: s.session!.user.email ?? '',
+        ),
+      );
 
   @override
   bool get hasCloudSession => _auth.currentSession != null;
@@ -119,7 +142,9 @@ class SupabaseAuthService implements AuthService {
   @override
   Future<AuthFailure?> sendResetCode(String email) async {
     try {
-      await _auth.resetPasswordForEmail(email.trim()).timeout(_timeout);
+      await _auth
+          .resetPasswordForEmail(email.trim(), redirectTo: resetRedirect)
+          .timeout(_timeout);
       return null;
     } catch (e) {
       return mapAuthError(e);

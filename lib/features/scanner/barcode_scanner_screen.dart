@@ -11,11 +11,31 @@ import '../../core/widgets/field_shell.dart';
 
 /// What happened after a scan in continuous mode (shown on the screen).
 class ScanFeedback {
-  const ScanFeedback.ok(this.message) : ok = true;
-  const ScanFeedback.problem(this.message) : ok = false;
+  const ScanFeedback.ok(
+    this.message, {
+    this.quantity,
+    this.onStep,
+    this.onSetCount,
+  }) : ok = true;
+  const ScanFeedback.problem(this.message)
+    : ok = false,
+      quantity = null,
+      onStep = null,
+      onSetCount = null;
 
   final String message;
   final bool ok;
+
+  /// The scanned item's quantity on the sale (for example "6"). With
+  /// [onStep]/[onSetCount] the scanner shows − 6 + so 6 of the same item
+  /// need one scan, not six.
+  final String? quantity;
+
+  /// One more (+1) or one less (-1). Returns the updated feedback.
+  final Future<ScanFeedback> Function(int step)? onStep;
+
+  /// Typed count (for example 6). Returns the updated feedback.
+  final Future<ScanFeedback> Function(int count)? onSetCount;
 }
 
 /// Opens the camera and returns the first barcode read, or null.
@@ -44,15 +64,22 @@ class BarcodeScannerScreen extends StatefulWidget {
   final Future<ScanFeedback> Function(String code)? onScan;
   final String? title;
 
+  /// Tests run without a camera; the rest of the screen still works.
+  @visibleForTesting
+  static bool useCamera = true;
+
   @override
   State<BarcodeScannerScreen> createState() => _BarcodeScannerScreenState();
 }
 
 class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
-  final _controller = MobileScannerController(
-    formats: const [BarcodeFormat.all],
-    detectionSpeed: DetectionSpeed.normal,
-  );
+  final MobileScannerController? _controller =
+      BarcodeScannerScreen.useCamera
+      ? MobileScannerController(
+          formats: const [BarcodeFormat.all],
+          detectionSpeed: DetectionSpeed.normal,
+        )
+      : null;
 
   /// The same code seen again this soon is the same item still in view.
   static const _repeatGap = Duration(milliseconds: 1800);
@@ -65,7 +92,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
 
   @override
   void dispose() {
-    _controller.dispose();
+    _controller?.dispose();
     super.dispose();
   }
 
@@ -99,6 +126,24 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
     });
   }
 
+  Future<void> _run(Future<ScanFeedback> Function() action) async {
+    setState(() => _busy = true);
+    final feedback = await action();
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _feedback = feedback;
+    });
+  }
+
+  Future<void> _typeCount(ScanFeedback f) async {
+    final n = await showDialog<int>(
+      context: context,
+      builder: (_) => _CountDialog(current: f.quantity ?? ''),
+    );
+    if (n != null && mounted) await _run(() => f.onSetCount!(n));
+  }
+
   Future<void> _typeCode() async {
     final code = await showDialog<String>(
       context: context,
@@ -119,8 +164,9 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
           backgroundColor: Colors.black,
           title: Text(widget.title ?? AppStrings.scanBarcode),
           actions: [
+            if (_controller case final controller?)
             ValueListenableBuilder<MobileScannerState>(
-              valueListenable: _controller,
+              valueListenable: controller,
               builder: (context, state, _) {
                 if (state.torchState == TorchState.unavailable) {
                   return const SizedBox.shrink();
@@ -129,7 +175,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
                 return IconButton(
                   tooltip: on ? AppStrings.lightOff : AppStrings.lightOn,
                   icon: Icon(on ? Icons.flash_on : Icons.flash_off),
-                  onPressed: _controller.toggleTorch,
+                  onPressed: controller.toggleTorch,
                 );
               },
             ),
@@ -141,11 +187,12 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  MobileScanner(
-                    controller: _controller,
-                    onDetect: _onDetect,
-                    errorBuilder: (context, error) => _CameraError(error),
-                  ),
+                  if (_controller case final controller?)
+                    MobileScanner(
+                      controller: controller,
+                      onDetect: _onDetect,
+                      errorBuilder: (context, error) => _CameraError(error),
+                    ),
                   const IgnorePointer(child: _ScanFrame()),
                 ],
               ),
@@ -209,6 +256,20 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
                           ),
                         ),
                       ),
+                    if (feedback != null &&
+                        feedback.ok &&
+                        feedback.onStep != null) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      _QuantityRow(
+                        quantity: feedback.quantity ?? '',
+                        enabled: !_busy,
+                        onMinus: () => _run(() => feedback.onStep!(-1)),
+                        onPlus: () => _run(() => feedback.onStep!(1)),
+                        onType: feedback.onSetCount == null
+                            ? null
+                            : () => _typeCount(feedback),
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.md),
                     Row(
                       children: [
@@ -255,6 +316,133 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// − 6 + under the camera for the item just scanned. Tap the number to
+/// type it.
+class _QuantityRow extends StatelessWidget {
+  const _QuantityRow({
+    required this.quantity,
+    required this.enabled,
+    required this.onMinus,
+    required this.onPlus,
+    required this.onType,
+  });
+
+  final String quantity;
+  final bool enabled;
+  final VoidCallback onMinus;
+  final VoidCallback onPlus;
+  final VoidCallback? onType;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget square(IconData icon, String tip, VoidCallback onTap) => SizedBox(
+      width: 64,
+      height: 56,
+      child: OutlinedButton(
+        style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
+        onPressed: enabled ? onTap : null,
+        child: Icon(icon, semanticLabel: tip),
+      ),
+    );
+    return Row(
+      children: [
+        square(Icons.remove, AppStrings.decrease, onMinus),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: SizedBox(
+            height: 56,
+            child: OutlinedButton(
+              onPressed: enabled ? onType : null,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: Text(
+                      quantity,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.numeric(AppTypography.heading),
+                    ),
+                  ),
+                  if (onType != null) ...[
+                    const SizedBox(width: AppSpacing.xs),
+                    const Icon(Icons.edit_outlined, size: 18),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        square(Icons.add, AppStrings.increase, onPlus),
+      ],
+    );
+  }
+}
+
+/// "How many?" for the scanned item.
+class _CountDialog extends StatefulWidget {
+  const _CountDialog({required this.current});
+
+  final String current;
+
+  @override
+  State<_CountDialog> createState() => _CountDialogState();
+}
+
+class _CountDialogState extends State<_CountDialog> {
+  late final _count = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _count.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final n = int.tryParse(_count.text.trim());
+    if (n == null || n < 1 || n > 9999) {
+      setState(() => _error = AppStrings.howManyError);
+      return;
+    }
+    Navigator.of(context).pop(n);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(AppStrings.howMany),
+      content: FieldShell(
+        label: AppStrings.howManyLabel(widget.current),
+        errorText: _error,
+        child: TextField(
+          controller: _count,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          maxLength: 4,
+          decoration: appInputDecoration(
+            hasError: _error != null,
+          ).copyWith(counterText: ''),
+          onSubmitted: (_) => _submit(),
+        ),
+      ),
+      actions: [
+        AppButton.text(
+          label: AppStrings.cancel,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        AppButton.primary(
+          label: AppStrings.ok,
+          expand: false,
+          large: false,
+          onPressed: _submit,
+        ),
+      ],
     );
   }
 }
