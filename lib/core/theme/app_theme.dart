@@ -6,15 +6,14 @@ import 'app_colors.dart';
 import 'app_spacing.dart';
 import 'app_typography.dart';
 
-/// Builds the single light theme used by the whole app.
-///
-/// v1 ships light mode only: the brief fixes warm white as the background.
+/// Builds the app's single theme: black and orange (Phase 22).
+/// [light] keeps its name so callers don't change.
 abstract final class AppTheme {
   static ThemeData light() {
     const colorScheme = ColorScheme(
-      brightness: Brightness.light,
+      brightness: Brightness.dark,
       primary: AppColors.green700,
-      onPrimary: AppColors.white,
+      onPrimary: AppColors.green900,
       primaryContainer: AppColors.green50,
       onPrimaryContainer: AppColors.green900,
       secondary: AppColors.mustard500,
@@ -28,11 +27,11 @@ abstract final class AppTheme {
       surface: AppColors.surface,
       onSurface: AppColors.textPrimary,
       onSurfaceVariant: AppColors.textSecondary,
-      surfaceContainerLowest: AppColors.white,
-      surfaceContainerLow: AppColors.white,
-      surfaceContainer: AppColors.white,
-      surfaceContainerHigh: AppColors.white,
-      surfaceContainerHighest: AppColors.warmWhite,
+      surfaceContainerLowest: AppColors.black,
+      surfaceContainerLow: AppColors.night,
+      surfaceContainer: AppColors.night,
+      surfaceContainerHigh: AppColors.nightRaised,
+      surfaceContainerHighest: AppColors.nightRaised,
       outline: AppColors.ink600,
       outlineVariant: AppColors.line200,
       shadow: AppColors.shadow,
@@ -50,6 +49,7 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      brightness: Brightness.dark,
       // New screens slide in from the right, and a swipe from the left
       // edge goes back. Phones with animations off skip the motion.
       pageTransitionsTheme: const PageTransitionsTheme(
@@ -92,6 +92,7 @@ abstract final class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.bgHeader,
         indicatorColor: AppColors.actionPrimary,
+        surfaceTintColor: Colors.transparent,
         indicatorShape: const StadiumBorder(),
         height: AppSizes.navBarHeight,
         elevation: 0,
@@ -119,13 +120,16 @@ abstract final class AppTheme {
         ),
       ),
 
+      // Dark cards with a thin glowing orange edge.
       cardTheme: const CardThemeData(
         color: AppColors.surface,
-        elevation: 0,
+        elevation: 6,
+        shadowColor: AppColors.glow,
+        surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: AppRadius.cardAll,
-          side: BorderSide(color: AppColors.border),
+          side: BorderSide(color: Color(0xAAFF8A1A), width: 1.2),
         ),
         clipBehavior: Clip.antiAlias,
       ),
@@ -156,6 +160,8 @@ abstract final class AppTheme {
           foregroundColor: AppColors.onActionPrimary,
           disabledBackgroundColor: AppColors.disabledFill,
           disabledForegroundColor: AppColors.disabledText,
+          elevation: 4,
+          shadowColor: AppColors.glow,
           minimumSize: const Size(64, AppSizes.buttonLarge),
           textStyle: AppTypography.button,
           shape: const RoundedRectangleBorder(
@@ -190,8 +196,8 @@ abstract final class AppTheme {
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
         backgroundColor: AppColors.actionPrimary,
         foregroundColor: AppColors.onActionPrimary,
-        elevation: 2,
-        highlightElevation: 4,
+        elevation: 6,
+        highlightElevation: 8,
         shape: RoundedRectangleBorder(borderRadius: AppRadius.cardAll),
         extendedTextStyle: AppTypography.button,
       ),
@@ -251,7 +257,7 @@ abstract final class AppTheme {
       ),
 
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.ink900,
+        backgroundColor: AppColors.nightRaised,
         contentTextStyle: AppTypography.body.copyWith(color: AppColors.white),
         actionTextColor: AppColors.mustard500,
         behavior: SnackBarBehavior.floating,
@@ -285,6 +291,42 @@ abstract final class AppTheme {
       ),
 
       iconTheme: const IconThemeData(color: AppColors.textPrimary, size: 24),
+
+      popupMenuTheme: const PopupMenuThemeData(
+        color: AppColors.nightRaised,
+        surfaceTintColor: Colors.transparent,
+        textStyle: AppTypography.body,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.controlAll,
+          side: BorderSide(color: AppColors.border),
+        ),
+      ),
+
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? AppColors.onActionPrimary
+              : AppColors.textSecondary,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? AppColors.actionPrimary
+              : AppColors.disabledFill,
+        ),
+      ),
+
+      radioTheme: RadioThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? AppColors.actionPrimary
+              : AppColors.textSecondary,
+        ),
+      ),
+
+      datePickerTheme: const DatePickerThemeData(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+      ),
     );
   }
 }

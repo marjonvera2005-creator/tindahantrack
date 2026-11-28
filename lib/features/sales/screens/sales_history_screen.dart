@@ -170,13 +170,31 @@ class _SalesHistoryView extends StatelessWidget {
   }
 }
 
-class _SalesList extends StatelessWidget {
+class _SalesList extends StatefulWidget {
   const _SalesList({required this.period, required this.onRecord});
 
   final SalesPeriod period;
   final VoidCallback onRecord;
 
+  @override
+  State<_SalesList> createState() => _SalesListState();
+}
+
+class _SalesListState extends State<_SalesList> {
   static final DateFormat _dayFormat = DateFormat('EEE, MMM d');
+
+  /// Each day shows its newest sales first; the rest behind "See all".
+  static const int shownPerDay = 10;
+
+  /// Days opened with "See all".
+  final Set<DateTime> _expanded = {};
+
+  /// "Hide reversed sales": the crossed-out sales leave the list (they
+  /// stay saved, and totals never count them anyway).
+  static bool hideReversed = false;
+
+  SalesPeriod get period => widget.period;
+  VoidCallback get onRecord => widget.onRecord;
 
   String _dayLabel(DateTime day, DateTime now) {
     final today = AppDates.today(now).start;
@@ -219,12 +237,37 @@ class _SalesList extends StatelessWidget {
       ),
     );
 
-    if (period.sales.isEmpty) {
+    final filter = Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screen,
+        AppSpacing.md,
+        AppSpacing.screen,
+        0,
+      ),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: FilterChip(
+          avatar: Icon(
+            hideReversed ? Icons.visibility_off_outlined : Icons.undo,
+            size: 18,
+          ),
+          label: Text(AppStrings.hideReversedSales),
+          selected: hideReversed,
+          onSelected: (v) => setState(() => hideReversed = v),
+        ),
+      ),
+    );
+    final sales = hideReversed
+        ? period.sales.where((s) => !s.isReversed).toList()
+        : period.sales;
+
+    if (sales.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
         children: [
           summary,
+          if (period.sales.isNotEmpty) filter,
           const SizedBox(height: AppSpacing.xxl),
           EmptyState(
             icon: AppIcons.receipt,
@@ -240,7 +283,7 @@ class _SalesList extends StatelessWidget {
 
     // Group by local day (sales are newest first).
     final days = <DateTime, List<Sale>>{};
-    for (final s in period.sales) {
+    for (final s in sales) {
       final t = s.transactionAt.toLocal();
       days.putIfAbsent(DateTime(t.year, t.month, t.day), () => []).add(s);
     }
@@ -251,6 +294,7 @@ class _SalesList extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(0, AppSpacing.lg, 0, 96),
       children: [
         summary,
+        filter,
         for (final entry in days.entries) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -287,26 +331,49 @@ class _SalesList extends StatelessWidget {
               ],
             ),
           ),
-          Card(
-            margin: AppSpacing.screenPadding,
-            child: Column(
-              children: [
-                for (var i = 0; i < entry.value.length; i++)
-                  SaleRow(
-                    sale: entry.value[i],
-                    now: now,
-                    timeOnly: true,
-                    last: i == entry.value.length - 1,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            SaleDetailScreen(saleId: entry.value[i].id),
+          Builder(builder: (context) {
+            final all = entry.value;
+            final open = _expanded.contains(entry.key);
+            final shown =
+                open || all.length <= shownPerDay
+                    ? all
+                    : all.sublist(0, shownPerDay);
+            final more = all.length > shownPerDay;
+            return Card(
+              margin: AppSpacing.screenPadding,
+              child: Column(
+                children: [
+                  for (var i = 0; i < shown.length; i++)
+                    SaleRow(
+                      sale: shown[i],
+                      now: now,
+                      timeOnly: true,
+                      last: i == shown.length - 1 && !more,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              SaleDetailScreen(saleId: shown[i].id),
+                        ),
                       ),
                     ),
-                  ),
-              ],
-            ),
-          ),
+                  if (more)
+                    TextButton.icon(
+                      onPressed: () => setState(() {
+                        if (!_expanded.remove(entry.key)) {
+                          _expanded.add(entry.key);
+                        }
+                      }),
+                      icon: Icon(open ? Icons.expand_less : Icons.expand_more),
+                      label: Text(
+                        open
+                            ? AppStrings.showFewerSales
+                            : AppStrings.seeAllSales(all.length),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          }),
         ],
       ],
     );

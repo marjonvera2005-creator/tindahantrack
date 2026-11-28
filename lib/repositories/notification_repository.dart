@@ -25,8 +25,9 @@ class NotificationRepository {
   static const _meta = MetaDao();
   static const String _promptKey = 'notification_prompt_done';
 
+  /// Alerts that still need attention (see [NotificationDao.open]).
   Future<List<AppNotification>> list({int limit = 100}) =>
-      _dao.recent(database.db, ownerId, limit: limit);
+      _dao.open(database.db, ownerId, limit: limit);
 
   Future<int> unreadCount() => _dao.unreadCount(database.db, ownerId);
 

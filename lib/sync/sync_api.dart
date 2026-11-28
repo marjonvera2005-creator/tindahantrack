@@ -214,7 +214,11 @@ class SupabaseSyncApi implements SyncApi {
     }
     if (e is PostgrestException) {
       final code = e.code ?? '';
-      final status = int.tryParse(code);
+      // Only 3-digit codes are HTTP statuses. Postgres codes such as
+      // 23514 (a rule refused the row) are also numbers but mean
+      // "rejected", not "the server is down".
+      final number = int.tryParse(code);
+      final status = code.length == 3 ? number : null;
       if (status != null && (status >= 500 || status == 429 || status == 408)) {
         return SyncOffline(e.message);
       }

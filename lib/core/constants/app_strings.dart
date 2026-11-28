@@ -575,7 +575,7 @@ abstract final class AppStrings {
   static String get paidUtang =>
       _t('paidUtang', 'Utang');
   static String get utangForWho =>
-      _t('utangForWho', 'Utang for who?');
+      _t('utangForWho', 'Who is buying?');
   static String get utangChooseCustomer =>
       _t('utangChooseCustomer', 'Choose the customer');
   static String utangBalanceAfter(String now, String after) =>
@@ -1871,4 +1871,50 @@ abstract final class AppStrings {
       _tl
           ? TaglishStrings.scanRemoved(name)
           : 'Removed $name from the sale.';
+
+  // Sales list (Phase 21)
+  static String get showFewerSales =>
+      _t('showFewerSales', 'Show fewer');
+  static String seeAllSales(int n) =>
+      _tl
+          ? TaglishStrings.seeAllSales(n)
+          : 'See all $n sales';
+
+  // Home look (Phase 22)
+  static String get roleOwner =>
+      _t('roleOwner', 'Store Owner');
+  static String get roleStaff =>
+      _t('roleStaff', 'Staff');
+  static String grossProfitLine(String profit) =>
+      _tl
+          ? TaglishStrings.grossProfitLine(profit)
+          : 'gross profit $profit';
+
+  // Customer on every sale (Phase 23)
+  static String get customerOptional =>
+      _t('customerOptional', 'Customer (optional)');
+  static String get customerOptionalHint =>
+      _t('customerOptionalHint', 'Tap to choose who is buying');
+  static String get utangChooseCustomerTop =>
+      _t('utangChooseCustomerTop', 'Choose the customer at the top for utang.');
+  static String get removeCustomerFromSale =>
+      _t('removeCustomerFromSale', 'Remove customer');
+  static String get paidCashTag =>
+      _t('paidCashTag', 'Paid cash');
+  static String customerReceiptLine(String name) =>
+      _tl
+          ? TaglishStrings.customerReceiptLine(name)
+          : 'Customer: $name';
+  static String utangFor(String name) =>
+      _tl
+          ? TaglishStrings.utangFor(name)
+          : 'On utang for $name.';
+
+  // Sales list filter and cash history (Phase 23)
+  static String get hideReversedSales =>
+      _t('hideReversedSales', 'Hide reversed sales');
+  static String cashSaleLine(String no) =>
+      _tl
+          ? TaglishStrings.cashSaleLine(no)
+          : 'Bought, paid cash ($no)';
 }

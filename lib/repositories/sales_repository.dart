@@ -444,8 +444,9 @@ class SalesRepository {
       ));
     }
 
+    // Utang needs a customer; a cash sale may name one too (Phase 23).
     final utang = draft.paymentMethod == PaymentMethod.utang;
-    if (utang) {
+    if (utang || draft.customerId != null) {
       final rows = draft.customerId == null
           ? const <Map<String, Object?>>[]
           : await txn.query(
@@ -473,7 +474,7 @@ class SalesRepository {
       itemCount: items.length,
       source: draft.source,
       paymentMethod: draft.paymentMethod,
-      customerId: utang ? draft.customerId : null,
+      customerId: draft.customerId,
       staffId: draft.staffId,
       createdAt: now,
       updatedAt: now,

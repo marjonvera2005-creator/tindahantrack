@@ -298,9 +298,11 @@ class _Receipt extends StatelessWidget {
                 const Divider(height: AppSpacing.xxl),
                 totalRow(AppStrings.totalLabel, sale.totalCentavos,
                     strong: true),
-                if (sale.paymentMethod == PaymentMethod.utang &&
-                    sale.customerId != null)
-                  _UtangLine(customerId: sale.customerId!),
+                if (sale.customerId != null)
+                  _UtangLine(
+                    customerId: sale.customerId!,
+                    utang: sale.paymentMethod == PaymentMethod.utang,
+                  ),
                 if (received != null)
                   totalRow(AppStrings.cashReceived, received),
                 if (change != null) totalRow(AppStrings.changeLabel, change),
@@ -527,8 +529,11 @@ class _StaffLine extends StatelessWidget {
 }
 
 class _UtangLine extends StatelessWidget {
-  const _UtangLine({required this.customerId});
+  const _UtangLine({required this.customerId, this.utang = true});
   final String customerId;
+
+  /// False for a cash sale that names its customer.
+  final bool utang;
 
   @override
   Widget build(BuildContext context) {
@@ -555,7 +560,9 @@ class _UtangLine extends StatelessWidget {
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
-                    AppStrings.utangReceiptLine(name),
+                    utang
+                        ? AppStrings.utangReceiptLine(name)
+                        : AppStrings.customerReceiptLine(name),
                     style: AppTypography.bodyStrong.copyWith(
                       color: AppColors.warningText,
                     ),

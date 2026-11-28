@@ -36,14 +36,54 @@ class NotificationDao {
     return rows.map(AppNotification.fromRow).toList();
   }
 
+  /// Alerts that still need attention, newest first: only the latest
+  /// alert of each product that is still low or out of stock (and not in
+  /// the Trash). Once stock is added above the alert level, its alerts
+  /// leave this list.
+  Future<List<AppNotification>> open(
+    DatabaseExecutor db,
+    String ownerId, {
+    int limit = 100,
+  }) async {
+    final rows = await db.rawQuery(
+      'SELECT n.* FROM notifications n $_stillNeeded '
+      'ORDER BY n.created_at DESC LIMIT ?',
+      [ownerId, limit],
+    );
+    return rows.map(AppNotification.fromRow).toList();
+  }
+
+  /// Unread among [open] alerts (the bell's number).
   Future<int> unreadCount(DatabaseExecutor db, String ownerId) async {
     final rows = await db.rawQuery(
-      'SELECT COUNT(*) AS n FROM notifications '
-      'WHERE owner_id = ? AND is_read = 0',
+      'SELECT COUNT(*) AS n FROM notifications n $_stillNeeded '
+      'AND n.is_read = 0',
       [ownerId],
     );
     return rows.first['n']! as int;
   }
+
+  static const String _stillNeeded = '''
+    JOIN products p ON p.id = n.product_id
+    WHERE n.owner_id = ?
+      AND p.status = 'active' AND p.deleted_at IS NULL
+      AND (p.stock_qty_milli = 0 OR p.stock_qty_milli <= p.min_stock_milli)
+      AND n.rowid = (SELECT n2.rowid FROM notifications n2
+                     WHERE n2.product_id = n.product_id
+                     ORDER BY n2.created_at DESC, n2.rowid DESC LIMIT 1)
+  ''';
+
+  /// Stock was added: this product's alerts are done. Returns how many
+  /// changed.
+  Future<int> markReadForProduct(
+    DatabaseExecutor db,
+    String productId,
+    DateTime now,
+  ) =>
+      db.rawUpdate(
+        '$_markReadSql WHERE product_id = ? AND is_read = 0',
+        [DbValues.ms(now), SyncStatus.pending.code, productId],
+      );
 
   /// Marks one alert read. Bumps the version so the change is uploaded.
   /// Returns the number of rows changed (0 if it was already read).

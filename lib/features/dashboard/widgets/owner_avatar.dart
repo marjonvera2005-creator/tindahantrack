@@ -177,7 +177,7 @@ class _FlameBadge extends StatelessWidget {
           const Icon(
             Icons.local_fire_department,
             size: 13,
-            color: AppColors.orange700,
+            color: AppColors.green900,
           ),
           Text(
             days > 99 ? '99+' : '$days',

@@ -29,7 +29,7 @@ abstract final class AppRadius {
   static const double control = 12;
 
   /// Cards and tiles.
-  static const double card = 16;
+  static const double card = 20;
 
   /// Top corners of bottom sheets.
   static const double sheet = 24;

@@ -560,13 +560,15 @@ class _HistoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final e = entry;
-    final color = e.cancelled
+    final color = e.cancelled || e.paidCash
         ? AppColors.textSecondary
         : e.isSale
         ? AppColors.warningText
         : AppColors.successText;
     final title = e.isSale
-        ? AppStrings.utangSaleLine(e.transactionNo!)
+        ? (e.paidCash
+              ? AppStrings.cashSaleLine(e.transactionNo!)
+              : AppStrings.utangSaleLine(e.transactionNo!))
         : AppStrings.utangPaymentLine;
     return ListTile(
       onTap: onTap,
@@ -583,6 +585,7 @@ class _HistoryRow extends StatelessWidget {
       subtitle: Text(
         [
           AppDates.relative(e.at, DateTime.now()),
+          if (e.paidCash) AppStrings.paidCashTag,
           if (e.cancelled)
             e.isSale ? AppStrings.reversedTag : AppStrings.voidedTag,
           if (!e.isSale && e.payment?.note != null) e.payment!.note!,
@@ -592,7 +595,9 @@ class _HistoryRow extends StatelessWidget {
       trailing: SizedBox(
         width: 110,
         child: Text(
-          '${e.isSale ? '+' : '−'}${Money.format(e.amountCentavos)}',
+          e.paidCash
+              ? Money.format(e.amountCentavos)
+              : '${e.isSale ? '+' : '−'}${Money.format(e.amountCentavos)}',
           textAlign: TextAlign.end,
           style: AppTypography.numeric(AppTypography.bodyStrong).copyWith(
             color: color,

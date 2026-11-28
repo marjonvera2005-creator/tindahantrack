@@ -90,7 +90,7 @@ class CustomerRepository {
     final db = database.db;
     final sales = await db.query(
       'sales',
-      where: "customer_id = ? AND payment_method = 'utang'",
+      where: 'customer_id = ?',
       whereArgs: [customerId],
     );
     final payments = await db.query(
@@ -106,6 +106,7 @@ class CustomerRepository {
           saleId: s['id']! as String,
           transactionNo: s['transaction_no']! as String,
           cancelled: s['status'] == 'reversed',
+          paidCash: s['payment_method'] != 'utang',
         ),
       for (final p in payments)
         UtangEntry.payment(CustomerPayment.fromRow(p)),

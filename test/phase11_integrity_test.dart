@@ -206,8 +206,10 @@ void main() {
     s = await open(path: path);
     expect(await IntegrityCheck(s.database).stockMismatches(), isEmpty);
     expect((await syncFor(s).sync()), SyncOutcome.offline);
-    final notifications = await s.notifications.list();
-    expect(notifications, isNotEmpty); // Sardinas ran out offline
+    // Sardinas ran out offline: the alert was saved (it is hidden from the
+    // list now because Sardinas was restocked, but it still syncs).
+    final notifications = await s.database.db.query('notifications');
+    expect(notifications, isNotEmpty);
 
     net.isOnline = true;
     final sync = syncFor(s);

@@ -74,6 +74,13 @@ class StockAlertService {
     return null;
   }
 
+  /// Worse to better: out, low, available.
+  static int _rank(StockState s) => switch (s) {
+        StockState.out => 0,
+        StockState.low => 1,
+        StockState.available => 2,
+      };
+
   static String messageFor(Product p, NotificationType type) => switch (type) {
         NotificationType.lowStock => AppStrings.alertLowMessage(
             p.name,
@@ -119,6 +126,7 @@ class StockAlertService {
     if (_stopped) return const [];
     final now = _now();
     final created = <AppNotification>[];
+    var cleared = 0;
 
     await database.transaction((txn) async {
       final products = await _products.active(txn, ownerId);
@@ -131,6 +139,11 @@ class StockAlertService {
         final before = saved[p.id];
         if (before == state) continue;
         await _states.set(txn, p.id, state, now);
+
+        // Stock was added: the old low / out alerts are done.
+        if (before != null && _rank(state) > _rank(before)) {
+          cleared += await _notifications.markReadForProduct(txn, p.id, now);
+        }
 
         final type = alertFor(before, state);
         if (type == null || !notify) continue;
@@ -149,7 +162,10 @@ class StockAlertService {
       }
     });
 
-    if (created.isEmpty) return created;
+    if (created.isEmpty) {
+      if (cleared > 0) changes.emit({AppTable.notifications});
+      return created;
+    }
     changes.emit({AppTable.notifications});
     await _popUp(created);
     return created;

@@ -356,6 +356,10 @@ void main() {
     expect(find.text('Add at least one product.'), findsOneWidget);
 
     Future<void> pick(String name) async {
+      // Below the customer box and any products already added.
+      await tester.scrollUntilVisible(find.text('Add product'), 200,
+          scrollable: find.byType(Scrollable).first);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Add product'));
       await settle(tester, () => find
           .descendant(of: find.byType(BottomSheet), matching: find.text(name))

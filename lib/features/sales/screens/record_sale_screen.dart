@@ -366,6 +366,19 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
     l.dispose();
   }
 
+  Future<void> _chooseCustomer() async {
+    final c = await showCustomerPicker(
+      context,
+      customers: _session.customers,
+    );
+    if (c != null && mounted) {
+      setState(() {
+        _customer = c;
+        _formError = null;
+      });
+    }
+  }
+
   Future<void> _submit({bool confirm = true}) async {
     setState(() {
       _attempted = true;
@@ -376,19 +389,21 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
           : null;
     });
     if (!_valid) return;
-    final customer = _utang ? _customer : null;
-    final newBalance = customer == null
-        ? null
-        : customer.balanceCentavos + _total;
-    final limit = customer?.customer.creditLimitCentavos;
+    final customer = _customer;
+    final owed = _utang ? customer : null;
+    final newBalance = owed == null ? null : owed.balanceCentavos + _total;
+    final limit = owed?.customer.creditLimitCentavos;
 
     final ok = !confirm || await ConfirmSheet.show(
       context,
       title: AppStrings.saleConfirmTitle,
-      message: customer == null
-          ? AppStrings.saleConfirmMessage(_lines.length, Money.format(_total))
+      message: owed == null
+          ? AppStrings.saleConfirmMessage(_lines.length, Money.format(_total)) +
+                (customer == null
+                    ? ''
+                    : '\n${AppStrings.customerReceiptLine(customer.customer.name)}')
           : AppStrings.utangConfirmMessage(
-              customer.customer.name,
+              owed.customer.name,
               Money.format(_total),
               Money.format(newBalance!),
             ) +
@@ -424,9 +439,7 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
       SaleDraft(
         id: _saleId,
         amountReceivedCentavos: _cashValue,
-        paymentMethod: customer == null
-            ? PaymentMethod.cash
-            : PaymentMethod.utang,
+        paymentMethod: _utang ? PaymentMethod.utang : PaymentMethod.cash,
         customerId: customer?.customer.id,
         staffId: context.staffIdNow,
         lines: [
@@ -537,6 +550,18 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.screen),
             children: [
+              // Who is buying: optional for cash, needed for utang.
+              _CustomerChoice(
+                customer: _customer,
+                total: _total,
+                utang: _utang,
+                showError: _attempted && _utang && _customer == null,
+                onChoose: _saving ? null : _chooseCustomer,
+                onClear: _saving || _customer == null
+                    ? null
+                    : () => setState(() => _customer = null),
+              ),
+              const SizedBox(height: AppSpacing.lg),
               if (_lines.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
@@ -609,24 +634,15 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 if (_utang)
-                  _CustomerChoice(
-                    customer: _customer,
-                    total: _total,
-                    showError: _attempted && _customer == null,
-                    onChoose: _saving
-                        ? null
-                        : () async {
-                            final c = await showCustomerPicker(
-                              context,
-                              customers: _session.customers,
-                            );
-                            if (c != null && mounted) {
-                              setState(() {
-                                _customer = c;
-                                _formError = null;
-                              });
-                            }
-                          },
+                  Text(
+                    _customer == null
+                        ? AppStrings.utangChooseCustomerTop
+                        : AppStrings.utangFor(_customer!.customer.name),
+                    style: AppTypography.body.copyWith(
+                      color: _customer == null && _attempted
+                          ? AppColors.dangerText
+                          : AppColors.textSecondary,
+                    ),
                   )
                 else
                   MoneyInput(
@@ -989,19 +1005,24 @@ class _RecordSaleScreenState extends State<RecordSaleScreen> {
   }
 }
 
-/// Who the utang is for, with their balance before and after this sale.
+/// Who is buying (top of the sale). For utang it also shows the balance
+/// before and after this sale.
 class _CustomerChoice extends StatelessWidget {
   const _CustomerChoice({
     required this.customer,
     required this.total,
+    required this.utang,
     required this.showError,
     required this.onChoose,
+    required this.onClear,
   });
 
   final CustomerWithBalance? customer;
   final int total;
+  final bool utang;
   final bool showError;
   final VoidCallback? onChoose;
+  final VoidCallback? onClear;
 
   @override
   Widget build(BuildContext context) {
@@ -1018,8 +1039,15 @@ class _CustomerChoice extends StatelessWidget {
       ),
       child: ListTile(
         leading: const Icon(Icons.person_outline),
-        title: Text(c?.customer.name ?? AppStrings.utangChooseCustomer),
+        title: Text(
+          c?.customer.name ??
+              (utang
+                  ? AppStrings.utangChooseCustomer
+                  : AppStrings.customerOptional),
+        ),
         subtitle: c == null
+            ? Text(AppStrings.customerOptionalHint, style: AppTypography.caption)
+            : !utang
             ? null
             : Text(
                 AppStrings.utangBalanceAfter(
@@ -1035,9 +1063,20 @@ class _CustomerChoice extends StatelessWidget {
                       : null,
                 ),
               ),
-        trailing: Text(
-          c == null ? AppStrings.choose : AppStrings.change,
-          style: AppTypography.label.copyWith(color: AppColors.green700),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              c == null ? AppStrings.choose : AppStrings.change,
+              style: AppTypography.label.copyWith(color: AppColors.green700),
+            ),
+            if (onClear != null)
+              IconButton(
+                tooltip: AppStrings.removeCustomerFromSale,
+                icon: const Icon(Icons.close),
+                onPressed: onClear,
+              ),
+          ],
         ),
         onTap: onChoose,
       ),

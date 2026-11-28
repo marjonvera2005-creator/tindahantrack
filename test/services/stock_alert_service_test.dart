@@ -124,9 +124,9 @@ void main() {
       final p = await product();
       await reduce(p, 6);
       await reduce(p, 4);
+      // One line per product: its latest alert (out replaces low).
       final list = await alerts();
-      expect(list.map((n) => n.type),
-          [NotificationType.outOfStock, NotificationType.lowStock]);
+      expect(list.map((n) => n.type), [NotificationType.outOfStock]);
       expect(list.first.message, 'Coke Mismo 290ml is out of stock');
       expect(notifier.shown.last.title, 'Out of stock');
     });
@@ -150,12 +150,17 @@ void main() {
     test('back to AVAILABLE resets, so the next drop alerts again', () async {
       final p = await product();
       await reduce(p, 5);
-      await add(p, 20);
       expect(await alerts(), hasLength(1));
+      expect(await session.notifications.unreadCount(), 1);
+      // Stock added: the alert is done, it leaves the list and the badge.
+      await add(p, 20);
+      expect(await alerts(), isEmpty);
+      expect(await session.notifications.unreadCount(), 0);
+      // Low again: a new alert.
       await reduce(p, 20);
       final list = await alerts();
-      expect(list, hasLength(2));
-      expect(list.every((n) => n.type == NotificationType.lowStock), isTrue);
+      expect(list.single.type, NotificationType.lowStock);
+      expect(list.single.isRead, isFalse);
     });
 
     test('raising the minimum stock level alerts', () async {

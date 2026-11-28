@@ -125,7 +125,7 @@ class _PinLockScreenState extends State<PinLockScreen> {
       canPop: false,
       // Dark status bar icons on the light background.
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.dark.copyWith(
+        value: SystemUiOverlayStyle.light.copyWith(
           statusBarColor: Colors.transparent,
         ),
         child: Scaffold(

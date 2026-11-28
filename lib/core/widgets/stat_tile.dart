@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+import 'glow_card.dart';
 
 /// Dashboard number tile: icon, big value, label. Tappable when [onTap] is set.
 class StatTile extends StatelessWidget {
@@ -25,41 +26,29 @@ class StatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: iconBackground,
-                  borderRadius: AppRadius.controlAll,
-                ),
-                child: Icon(icon, color: iconColor, size: AppSizes.icon),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.numeric(AppTypography.title)
-                    .copyWith(fontSize: 24, height: 30 / 24),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                label,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.caption,
-              ),
-            ],
+    return GlowCard(
+      accent: iconColor,
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: iconColor, size: 40),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.numeric(AppTypography.display)
+                .copyWith(fontSize: 34, height: 40 / 34),
           ),
-        ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.body,
+          ),
+        ],
       ),
     );
   }

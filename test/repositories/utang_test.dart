@@ -101,6 +101,41 @@ void main() {
     expect(await s.customers.balanceOf(rosa.id), 6000);
   });
 
+  test('a cash sale can name its customer; it is not owed', () async {
+    final s = await open();
+    final p = await coke(s);
+    final rosa = await customer(s, 'Aling Rosa');
+    final r = await s.sales.createSale(SaleDraft(
+      id: s.sales.newSaleId(),
+      customerId: rosa.id,
+      amountReceivedCentavos: 5000,
+      lines: [
+        SaleLineDraft(
+            productId: p.id, quantityMilli: 2000, unitPriceCentavos: 2000),
+      ],
+    ));
+    final sale = (r as Ok<Sale>).value;
+    expect(sale.paymentMethod, PaymentMethod.cash);
+    expect(sale.customerId, rosa.id);
+    expect(sale.changeCentavos, 1000);
+    expect(await s.customers.balanceOf(rosa.id), 0);
+    final history = await s.customers.history(rosa.id);
+    expect(history.single.paidCash, isTrue);
+    expect(history.single.amountCentavos, 4000);
+
+    // A removed customer can't be named on a new sale.
+    await s.customers.remove(rosa.id);
+    final gone = await s.sales.createSale(SaleDraft(
+      id: s.sales.newSaleId(),
+      customerId: rosa.id,
+      lines: [
+        SaleLineDraft(
+            productId: p.id, quantityMilli: 1000, unitPriceCentavos: 2000),
+      ],
+    ));
+    expect((gone as Err).detail, SaleRule.customer);
+  });
+
   test('payments: up to the balance; void puts it back; reversal lowers it',
       () async {
     final s = await open();

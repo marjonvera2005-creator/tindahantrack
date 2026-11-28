@@ -172,6 +172,7 @@ class UtangEntry {
     required String this.saleId,
     required String this.transactionNo,
     required this.cancelled,
+    this.paidCash = false,
   }) : payment = null;
 
   UtangEntry.payment(CustomerPayment this.payment)
@@ -179,7 +180,8 @@ class UtangEntry {
       amountCentavos = payment.amountCentavos,
       saleId = null,
       transactionNo = null,
-      cancelled = payment.isVoided;
+      cancelled = payment.isVoided,
+      paidCash = false;
 
   final DateTime at;
   final int amountCentavos;
@@ -189,6 +191,9 @@ class UtangEntry {
 
   /// A reversed sale or a voided payment (shown crossed out).
   final bool cancelled;
+
+  /// A purchase paid in cash: shown in the history, not owed.
+  final bool paidCash;
 
   bool get isSale => saleId != null;
 }

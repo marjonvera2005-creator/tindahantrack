@@ -204,7 +204,7 @@ const Map<String, String> taglishTexts = {
   'paidWith': 'Paano binayaran',
   'paidCash': 'Cash',
   'paidUtang': 'Utang',
-  'utangForWho': 'Kanino ang utang?',
+  'utangForWho': 'Sino ang bumibili?',
   'utangChooseCustomer': 'Piliin ang suki',
   'choose': 'Pumili',
   'change': 'Palitan',
@@ -650,6 +650,19 @@ const Map<String, String> taglishTexts = {
   'howMany': 'Ilan?',
   'howManyError': 'Mag-type ng numero mula 1 hanggang 9999.',
 
+  'showFewerSales': 'Ipakita ang mas kaunti',
+
+  'roleOwner': 'May-ari ng tindahan',
+  'roleStaff': 'Tauhan',
+
+  'customerOptional': 'Suki (hindi kailangan)',
+  'customerOptionalHint': 'I-tap para piliin kung sino ang bumibili',
+  'utangChooseCustomerTop': 'Piliin ang suki sa itaas para sa utang.',
+  'removeCustomerFromSale': 'Alisin ang suki',
+  'paidCashTag': 'Bayad cash',
+
+  'hideReversedSales': 'Itago ang mga na-reverse',
+
   // Staff (Phase 19)
   'staffTitle': 'Tauhan',
   'staffSettingsSubtitle': 'Mga katulong na may sariling PIN',
@@ -994,4 +1007,9 @@ abstract final class TaglishStrings {
       'Mag-type ng bagong password para sa $email.';
   static String howManyLabel(String current) => 'Ngayon: $current';
   static String scanRemoved(String name) => 'Tinanggal ang $name sa benta.';
+  static String seeAllSales(int n) => 'Tingnan lahat ng $n benta';
+  static String grossProfitLine(String profit) => 'tubo $profit';
+  static String customerReceiptLine(String name) => 'Suki: $name';
+  static String utangFor(String name) => 'Utang ni $name.';
+  static String cashSaleLine(String no) => 'Binili, bayad cash ($no)';
 }

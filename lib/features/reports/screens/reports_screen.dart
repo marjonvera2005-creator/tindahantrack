@@ -461,7 +461,7 @@ class _BestSellersState extends State<_BestSellers> {
           '$rank',
           style: AppTypography.caption.copyWith(
             fontWeight: FontWeight.w700,
-            color: AppColors.green900,
+            color: AppColors.green700,
           ),
         ),
       ),
